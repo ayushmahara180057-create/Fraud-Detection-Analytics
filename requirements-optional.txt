@@ -1,0 +1,4 @@
+# Optional extras - install only if you want these features:
+#   python -m pip install -r requirements-optional.txt
+streamlit>=1.40     # supplementary web demo (Power BI stays the primary dashboard)
+shap>=0.46          # per-transaction explanations of model predictions

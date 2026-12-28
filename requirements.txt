@@ -1,0 +1,30 @@
+# Core dependencies for the Fraud Detection & Financial Risk Analytics project.
+# Install inside a virtual environment:   python -m pip install -r requirements.txt
+# Exact versions that were tested are recorded in requirements-lock.txt (created after install).
+
+# --- Data handling & numerics ---
+numpy>=2.3
+pandas>=2.2
+scipy>=1.14
+
+# --- Visualisation ---
+matplotlib>=3.9
+seaborn>=0.13.2
+
+# --- Machine learning ---
+scikit-learn>=1.6
+imbalanced-learn>=0.13      # SMOTE (applied to training data only)
+xgboost>=2.1                # optional 4th model; Windows wheels are Python-version independent
+joblib>=1.4                 # saving / loading the trained model
+
+# --- Database ---
+sqlalchemy>=2.0
+psycopg2-binary>=2.9.10     # PostgreSQL driver (only needed if PostgreSQL is used)
+
+# --- Notebooks ---
+jupyterlab>=4.3
+ipykernel>=6.29
+nbconvert>=7.16             # lets us execute notebooks from the command line to test them
+
+# --- Testing ---
+pytest>=8.3
