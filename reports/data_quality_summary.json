@@ -1,0 +1,234 @@
+{
+  "source_file": "creditcard.csv",
+  "rows_raw": 284807,
+  "columns_raw": 31,
+  "dtypes": {
+    "float64": 30,
+    "int64": 1
+  },
+  "missing_values_total": 0,
+  "time_hours_covered": 47.99777777777778,
+  "consistency_checks": [
+    {
+      "check": "Amount is never negative",
+      "violations": 0,
+      "passed": true
+    },
+    {
+      "check": "Time is never negative",
+      "violations": 0,
+      "passed": true
+    },
+    {
+      "check": "Time is in chronological order",
+      "violations": 0,
+      "passed": true
+    },
+    {
+      "check": "Class is 0 or 1",
+      "violations": 0,
+      "passed": true
+    },
+    {
+      "check": "No infinite values",
+      "violations": 0,
+      "passed": true
+    },
+    {
+      "check": "No missing values",
+      "violations": 0,
+      "passed": true
+    },
+    {
+      "check": "transaction_id is unique",
+      "violations": 0,
+      "passed": true
+    }
+  ],
+  "duplicates": {
+    "exact_duplicate_extra_copies": 1081,
+    "rows_in_exact_duplicate_groups": 1854,
+    "fraud_extra_copies": 19,
+    "fraud_rate_extra_copies_pct": 1.757631822386679,
+    "rows_after_dedup": 283726,
+    "frauds_after_dedup": 473,
+    "feature_duplicate_extra_copies_ignoring_time": 9144,
+    "feature_copies_at_different_time": 8063,
+    "feature_groups": 275663,
+    "feature_groups_with_conflicting_labels": 0
+  },
+  "amount": {
+    "min": 0.0,
+    "max": 25691.16,
+    "median": 22.0,
+    "mean": 88.34961925093134,
+    "zero_amount_rows": 1825,
+    "zero_amount_frauds": 27,
+    "zero_amount_fraud_rate_pct": 1.4794520547945205,
+    "iqr_lower_fence": -101.7475,
+    "iqr_upper_fence": 184.5125,
+    "outlier_rows": 31904,
+    "outlier_pct": 11.201971861646658,
+    "frauds_among_outliers": 91,
+    "frauds_among_outliers_pct_of_all_frauds": 18.495934959349594,
+    "fraud_rate_outliers_pct": 0.2852306920762287,
+    "fraud_rate_non_outliers_pct": 0.15855881503975833
+  },
+  "delete_all_outliers_impact": {
+    "rule": "row is an IQR outlier (k=1.5) in any of 29 model features",
+    "rows_removed": 138473,
+    "rows_removed_pct": 48.61994262781463,
+    "frauds_removed": 477,
+    "frauds_removed_pct": 96.95121951219512,
+    "frauds_total": 492
+  },
+  "class_balance_all_rows": {
+    "rows": 284807,
+    "legitimate": 284315,
+    "fraud": 492,
+    "fraud_pct": 0.1727485630620034,
+    "legit_per_fraud": 577.8760162601626,
+    "always_legit_accuracy_pct": 99.82725143693798
+  },
+  "class_balance_after_dedup": {
+    "rows": 283726,
+    "legitimate": 283253,
+    "fraud": 473,
+    "fraud_pct": 0.1667101358352777,
+    "legit_per_fraud": 598.8435517970402,
+    "always_legit_accuracy_pct": 99.83328986416473
+  },
+  "split": [
+    {
+      "split": "train",
+      "rows": 169911,
+      "frauds": 283,
+      "fraud_rate_pct": 0.16655778613509425,
+      "share_of_rows_pct": 59.658294915504186,
+      "first_hour": 0.0,
+      "last_hour": 47.99777777777778
+    },
+    {
+      "split": "validation",
+      "rows": 56836,
+      "frauds": 95,
+      "fraud_rate_pct": 0.1671475825181223,
+      "share_of_rows_pct": 19.955970183317124,
+      "first_hour": 0.0002777777777777778,
+      "last_hour": 47.99388888888889
+    },
+    {
+      "split": "test",
+      "rows": 56979,
+      "frauds": 95,
+      "fraud_rate_pct": 0.16672809280612155,
+      "share_of_rows_pct": 20.00617962339409,
+      "first_hour": 0.0005555555555555556,
+      "last_hour": 47.99138888888889
+    },
+    {
+      "split": "excluded_duplicate",
+      "rows": 1081,
+      "frauds": 19,
+      "fraud_rate_pct": 1.757631822386679,
+      "share_of_rows_pct": 0.379555277784605,
+      "first_hour": 0.007222222222222222,
+      "last_hour": 47.8425
+    }
+  ],
+  "time_split": [
+    {
+      "time_split": "train",
+      "rows": 170236,
+      "frauds": 342,
+      "fraud_rate_pct": 0.20089757748067388,
+      "share_of_rows_pct": 59.772407279315466,
+      "first_hour": 0.0,
+      "last_hour": 33.4425
+    },
+    {
+      "time_split": "validation",
+      "rows": 56745,
+      "frauds": 57,
+      "fraud_rate_pct": 0.10044937879989425,
+      "share_of_rows_pct": 19.924018721449965,
+      "first_hour": 33.44277777777778,
+      "last_hour": 40.342777777777776
+    },
+    {
+      "time_split": "test",
+      "rows": 56745,
+      "frauds": 74,
+      "fraud_rate_pct": 0.13040796545951183,
+      "share_of_rows_pct": 19.924018721449965,
+      "first_hour": 40.342777777777776,
+      "last_hour": 47.99777777777778
+    },
+    {
+      "time_split": "excluded_duplicate",
+      "rows": 1081,
+      "frauds": 19,
+      "fraud_rate_pct": 1.757631822386679,
+      "share_of_rows_pct": 0.379555277784605,
+      "first_hour": 0.007222222222222222,
+      "last_hour": 47.8425
+    }
+  ],
+  "feature_groups_shared_between_splits": 0,
+  "time_split_look_alikes": {
+    "feature_groups_shared_between_parts": 1223,
+    "test_rows_with_features_seen_in_train": 648,
+    "frauds_among_them": 0
+  },
+  "temporal_checks": {
+    "random_split": {
+      "test_frauds_pct": 48.421052631578945,
+      "test_legitimate_pct": 16.037901694676886,
+      "window_seconds": 60,
+      "hour_shuffled_frauds_pct": 26.1,
+      "hour_shuffled_low_pct": 16.81578947368421,
+      "hour_shuffled_high_pct": 36.84210526315789
+    },
+    "time_split": {
+      "test_frauds_pct": 0.0,
+      "test_legitimate_pct": 0.0,
+      "window_seconds": 60,
+      "hour_shuffled_frauds_pct": null,
+      "hour_shuffled_low_pct": null,
+      "hour_shuffled_high_pct": null
+    },
+    "day_shift_top_features": [
+      {
+        "feature": "V3",
+        "mean_day1": 0.6732609106786387,
+        "mean_day2": -0.6928867790542557,
+        "shift_in_std": -0.9055240041376834
+      },
+      {
+        "feature": "V15",
+        "mean_day1": 0.23226726239191817,
+        "mean_day2": -0.2380487532428059,
+        "shift_in_std": -0.5140663334379961
+      },
+      {
+        "feature": "V25",
+        "mean_day1": 0.13037578096985578,
+        "mean_day2": -0.13528435998983063,
+        "shift_in_std": -0.5096887677905758
+      },
+      {
+        "feature": "V5",
+        "mean_day1": -0.27969033576575814,
+        "mean_day2": 0.2929238052200196,
+        "shift_in_std": 0.4158392869541388
+      },
+      {
+        "feature": "V11",
+        "mean_day1": 0.20731021199929492,
+        "mean_day2": -0.21395334324880058,
+        "shift_in_std": -0.41352235365305257
+      }
+    ]
+  },
+  "random_state": 42
+}
