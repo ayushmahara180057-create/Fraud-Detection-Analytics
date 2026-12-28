@@ -1,0 +1,139 @@
+{
+  "model_name": "xgboost_time_v1",
+  "candidate": {
+    "name": "xgb_weighted_depth5",
+    "family": "XGBoost",
+    "role": "selectable",
+    "imbalance": "scale_pos_weight",
+    "params": [
+      [
+        "max_depth",
+        5
+      ]
+    ],
+    "feature_set": "base",
+    "settings": {
+      "max_depth": 5
+    }
+  },
+  "feature_set": "base",
+  "features": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "threshold": 0.02737522218376398,
+  "operating_points": {
+    "budget_2": 0.02737522218376398,
+    "budget_5": 0.004763254430145025,
+    "budget_10": 0.0015945631894282997,
+    "max_f1": 0.8998651206493378
+  },
+  "training_period": {
+    "split_column": "time_split",
+    "part": "train",
+    "rows": 170236,
+    "frauds": 342,
+    "max_time_seconds": 120393.0,
+    "max_elapsed_hour": 33.4425,
+    "refit_on_validation": false
+  },
+  "versions": {
+    "python": "3.14.7",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.5.0",
+    "imbalanced-learn": "0.14.2",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "protocol_fingerprint": "2e632c3c7972",
+  "data_md5": "fc33fb758a83f1fc5964feb4fbfc95bf",
+  "created_utc": "2026-12-28T08:11:28+00:00",
+  "notes": "risk_score is a ranking score (not calibrated as a probability); predicted_fraud = alert for manual review",
+  "validation": {
+    "pr_auc": 0.7928973573457354,
+    "note": "selection set - optimistic"
+  },
+  "test": {
+    "pr_auc": 0.793075832848509,
+    "roc_auc": 0.9753544283815498,
+    "primary_operating_point": {
+      "alerts_per_1000": 1.9032513877874702,
+      "recall": 0.7837837837837838,
+      "precision": 0.5370370370370371,
+      "tp": 58,
+      "fp": 50,
+      "fn": 16,
+      "tn": 56621
+    },
+    "scope": {
+      "rows": 56745,
+      "frauds": 74,
+      "bursts": 14,
+      "effective_n": 8.100591715976332,
+      "largest_burst": 17,
+      "intervals_approximate": true,
+      "fraud_rate_pct": 0.13040796545951183,
+      "first_hour": 40.342777777777776,
+      "last_hour": 47.99777777777778,
+      "night_rows": 0
+    }
+  },
+  "phase6_contract": {
+    "dashboard_rows": "model_predictions rows with split_column = 'split_time' and model_name = 'xgboost_time_v1'",
+    "choose_bands_and_thresholds_on": "part = 'validation' only",
+    "report_performance_and_exposure_on": "part = 'test' only (scored once; never used to choose anything)",
+    "part_in_the_database": "the model_predictions table has no part column: derive it with JOIN transactions t USING (transaction_id) and t.split_time = 'validation' (or 'test')",
+    "risk_score_meaning": "ranking score in [0, 1], higher = more suspicious; no calibration step was done, so only its ORDER is used (see the reliability check in reports/model_performance.md)",
+    "forbidden": [
+      "multiplying risk_score by anything or adding it up - e.g. risk_score x amount summed as money ('expected loss'), or the sum of risk_score used as an expected number of frauds",
+      "calling an alert 'fraud'",
+      "choosing a threshold or band from test rows",
+      "scoring training-period rows and calling the scores out-of-sample"
+    ],
+    "allowed": [
+      "ranking transactions by risk_score",
+      "within the alerts (or within one validation-defined risk band), reviewing larger amounts first - this brings money into the order without using the score's scale",
+      "bands defined by validation alert rates or validation score quantiles"
+    ],
+    "coverage": {
+      "rows": 113490,
+      "frauds": 131,
+      "fraud_value": 19958.76,
+      "all_rows": 284807,
+      "all_frauds": 492,
+      "all_fraud_value": 60127.97,
+      "elapsed_hours": [
+        33.44277777777778,
+        47.99777777777778
+      ]
+    },
+    "comparison_rows": "split_column = 'split_random' (model 'xgboost_random_v1') is an optimistic comparison only"
+  }
+}
