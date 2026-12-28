@@ -1,0 +1,9 @@
+split_method,part,transactions,frauds,fraud_rate_pct
+chronological,excluded_duplicate,1081,19,1.7576
+chronological,test,56745,74,0.1304
+chronological,train,170236,342,0.2009
+chronological,validation,56745,57,0.1004
+random,excluded_duplicate,1081,19,1.7576
+random,test,56979,95,0.1667
+random,train,169911,283,0.1666
+random,validation,56836,95,0.1671

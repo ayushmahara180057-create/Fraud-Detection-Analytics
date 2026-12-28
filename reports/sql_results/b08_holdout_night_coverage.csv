@@ -1,0 +1,5 @@
+split_method,part,transactions,night_rows,night_frauds
+chronological,test,56745,0,0
+chronological,validation,56745,0,0
+random,test,56979,4728,23
+random,validation,56836,4748,18

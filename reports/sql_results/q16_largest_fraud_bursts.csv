@@ -1,0 +1,6 @@
+size_rank,frauds_in_burst,duplicate_copies_in_burst,starts_in_elapsed_hour,duration_seconds,burst_amount,frauds_of_exactly_1
+1,45,0,11,3765,5506.73,9
+2,30,9,26,1210,2622.75,8
+3,22,0,1,2078,1888.78,19
+4,20,0,7,2232,2554.04,0
+5,19,0,27,2453,759.71,3

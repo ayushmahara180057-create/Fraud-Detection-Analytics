@@ -1,0 +1,4 @@
+rate_rank,elapsed_hour,transactions,frauds,frauds_excluding_copies,fraud_rate_pct,volume_rank_quietest_first
+1,26,1752,36,27,2.0548,7
+2,28,1127,17,17,1.5084,2
+3,2,1576,21,21,1.3325,4

@@ -1,0 +1,6 @@
+segment,transactions,frauds,fraud_rate_pct,lift
+Amount = 0,1825,27,1.4795,8.56
+Amount > 0 and <= 1,28667,154,0.5372,3.11
+Night 00:00-05:59 (assumed clock),23934,124,0.5181,3.0
+Amount > 500,9142,35,0.3828,2.22
+Day 06:00-23:59 (assumed clock),260873,368,0.1411,0.82
