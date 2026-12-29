@@ -1,0 +1,102 @@
+table confusion_matrix_test
+	lineageTag: 003647fb-fe00-4d4c-8c95-4d655b62cf40
+
+	/// Confusion-matrix count at ONE operating point (BLANK if several are selected).
+	measure 'CM Count' = IF ( HASONEVALUE ( dim_operating_point[op_code] ), SUM ( confusion_matrix_test[count] ) )
+		formatString: #,0
+		displayFolder: 4 Model performance
+		lineageTag: 673bf449-55fd-4820-a1bb-6d5a88777fd0
+
+	/// Share of the actual-label row (e.g. of the labelled frauds, how many were alerted).
+	measure 'CM Row Share' =
+			DIVIDE (
+			    [CM Count],
+			    CALCULATE ( [CM Count], REMOVEFILTERS ( confusion_matrix_test[predicted], confusion_matrix_test[predicted_sort] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 4 Model performance
+		lineageTag: 5a6648ad-5f41-4424-842a-81309e07bb74
+
+	column op_code
+		dataType: string
+		isHidden
+		lineageTag: 8c53d82a-fba9-4e02-9356-f6ba7911e96d
+		summarizeBy: none
+		sourceColumn: op_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: string
+		lineageTag: 6a851a7a-f7ce-420d-af47-bd6d71f9dc6f
+		summarizeBy: none
+		sourceColumn: actual
+		sortByColumn: actual_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2719a18a-c731-4edc-adb8-04043ba85283
+		summarizeBy: none
+		sourceColumn: actual_sort
+
+		annotation SummarizationSetBy = User
+
+	column predicted
+		dataType: string
+		lineageTag: fbd8469d-0cb6-42a1-bf4f-6c44d63c54b7
+		summarizeBy: none
+		sourceColumn: predicted
+		sortByColumn: predicted_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31568451-f011-45e8-9e1d-2bf83843f751
+		summarizeBy: none
+		sourceColumn: predicted_sort
+
+		annotation SummarizationSetBy = User
+
+	column cell
+		dataType: string
+		isHidden
+		lineageTag: 1ee06338-e38f-45f3-8f57-0ac829beb5d5
+		summarizeBy: none
+		sourceColumn: cell
+
+		annotation SummarizationSetBy = Automatic
+
+	column count
+		dataType: int64
+		formatString: 0
+		lineageTag: 78a97778-f41c-41bb-b6ce-a3435d217441
+		summarizeBy: none
+		sourceColumn: count
+
+		annotation SummarizationSetBy = User
+
+	partition confusion_matrix_test = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "confusion_matrix_test.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"op_code", type text},
+				        {"actual", type text},
+				        {"actual_sort", Int64.Type},
+				        {"predicted", type text},
+				        {"predicted_sort", Int64.Type},
+				        {"cell", type text},
+				        {"count", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

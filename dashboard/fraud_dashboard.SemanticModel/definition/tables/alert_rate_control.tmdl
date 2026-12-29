@@ -1,0 +1,130 @@
+table alert_rate_control
+	lineageTag: 649456ce-831e-43d3-8bf6-5ef59553375a
+
+	/// Control chart line: rows of the band in the hour (alerts for High, watch-list rows for Medium).
+	measure 'Control Rows in Band' = SELECTEDVALUE ( alert_rate_control[alerts] )
+		formatString: 0.0
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 814ea037-9685-4580-87db-fbd21557f182
+
+	/// Control chart line: rows the budget predicts for the hour.
+	measure 'Control Expected' = SELECTEDVALUE ( alert_rate_control[expected_from_budget] )
+		formatString: 0.0
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: fcc60570-f12b-4fe7-85de-32ea8aea1896
+
+	/// Control chart line: lower 99% Poisson limit.
+	measure 'Control Low 99' = SELECTEDVALUE ( alert_rate_control[control_low_99] )
+		formatString: 0.0
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: c0f2b2d7-b300-4399-94a9-8e2b10477e6b
+
+	/// Control chart line: upper 99% Poisson limit.
+	measure 'Control High 99' = SELECTEDVALUE ( alert_rate_control[control_high_99] )
+		formatString: 0.0
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 294e162d-6d32-45dd-bb9c-57531fbf06a5
+
+	column part
+		dataType: string
+		isHidden
+		lineageTag: bc639f80-6c1a-4b07-b92c-3ce97d234b06
+		summarizeBy: none
+		sourceColumn: part
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_band
+		dataType: string
+		isHidden
+		lineageTag: 5f99a7c4-f91d-448f-a2ec-6787664af943
+		summarizeBy: none
+		sourceColumn: risk_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column elapsed_hour
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4121a22c-4647-4a04-b69c-de542f2bf1ab
+		summarizeBy: none
+		sourceColumn: elapsed_hour
+
+		annotation SummarizationSetBy = User
+
+	column transactions
+		dataType: int64
+		formatString: 0
+		lineageTag: 0005c4c0-e020-4eee-b838-b2020e09b6ad
+		summarizeBy: none
+		sourceColumn: transactions
+
+		annotation SummarizationSetBy = User
+
+	column alerts
+		dataType: int64
+		formatString: 0
+		lineageTag: 045c3de5-6d08-4f3a-a373-db4afd6278dd
+		summarizeBy: none
+		sourceColumn: alerts
+
+		annotation SummarizationSetBy = User
+
+	column expected_from_budget
+		dataType: double
+		lineageTag: ac176054-1bc0-40a9-a8d8-9956542adb8e
+		summarizeBy: none
+		sourceColumn: expected_from_budget
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column control_low_99
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e49a3f8-a34d-4023-ae00-d9876b26870e
+		summarizeBy: none
+		sourceColumn: control_low_99
+
+		annotation SummarizationSetBy = User
+
+	column control_high_99
+		dataType: int64
+		formatString: 0
+		lineageTag: ecf8153d-3f52-4f34-8620-1227809b8675
+		summarizeBy: none
+		sourceColumn: control_high_99
+
+		annotation SummarizationSetBy = User
+
+	column outside_range
+		dataType: int64
+		formatString: 0
+		lineageTag: 695391ac-7496-441c-bebf-794e34ce862a
+		summarizeBy: none
+		sourceColumn: outside_range
+
+		annotation SummarizationSetBy = User
+
+	partition alert_rate_control = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "alert_rate_control.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"part", type text},
+				        {"risk_band", type text},
+				        {"elapsed_hour", Int64.Type},
+				        {"transactions", Int64.Type},
+				        {"alerts", Int64.Type},
+				        {"expected_from_budget", type number},
+				        {"control_low_99", Int64.Type},
+				        {"control_high_99", Int64.Type},
+				        {"outside_range", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

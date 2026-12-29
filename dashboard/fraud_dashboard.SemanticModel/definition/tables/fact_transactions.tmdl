@@ -1,0 +1,482 @@
+table fact_transactions
+	lineageTag: dfa35562-8088-4532-a8e1-117a6755c4cd
+
+	/// Number of transactions in the current filter context.
+	measure Transactions = COUNTROWS ( fact_transactions )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: c3f0e2bb-874d-44c4-a1e7-d85cd7b6c793
+
+	/// Transactions whose HISTORICAL label is fraud (not a prediction).
+	measure 'Actual Fraud Transactions' = CALCULATE ( [Transactions], fact_transactions[actual_fraud] = 1 )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 571fdbb2-421f-42df-9c56-9aafa7580f01
+
+	/// Transactions whose historical label is legitimate.
+	measure 'Legitimate Transactions' = CALCULATE ( [Transactions], fact_transactions[actual_fraud] = 0 )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 6be39c46-192e-413d-b5a4-7c56be7a12e7
+
+	/// Share of transactions labelled fraud.
+	measure 'Fraud Rate' = DIVIDE ( COALESCE ( [Actual Fraud Transactions], 0 ), [Transactions] )
+		formatString: 0.000%
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 31d3f402-d676-4b1e-b501-8c98e851be05
+
+	/// Sum of amounts (labelled values; currency not stated).
+	measure 'Total Amount' = SUM ( fact_transactions[amount] )
+		formatString: #,0.00
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 15d94eca-62f0-4c2b-910e-b560c5646e52
+
+	/// Sum of amounts of transactions labelled fraud - gross, before any recovery; never 'loss'.
+	measure 'Labelled Fraud Value' = CALCULATE ( [Total Amount], fact_transactions[actual_fraud] = 1 )
+		formatString: #,0.00
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: ec9108af-42b7-4e1f-ab14-3a2f08af4bd9
+
+	/// Sum of amounts of transactions labelled legitimate.
+	measure 'Legitimate Value' = CALCULATE ( [Total Amount], fact_transactions[actual_fraud] = 0 )
+		formatString: #,0.00
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: ee614acc-3410-4f2b-8fdb-3d48f0429589
+
+	/// Labelled fraud value as a share of all amounts.
+	measure 'Fraud Share of Value' = DIVIDE ( COALESCE ( [Labelled Fraud Value], 0 ), [Total Amount] )
+		formatString: 0.00%
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: c2f3ba2a-8d63-41c1-8dd8-1b5dc764c7be
+
+	/// Typical (middle) amount in the context - use with the actual label on rows.
+	measure 'Median Amount' = MEDIAN ( fact_transactions[amount] )
+		formatString: #,0.00
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 5b77f715-703a-4113-9ab1-3ac67fb5fbaf
+
+	/// Mean amount in the context - pulled up by a few large amounts.
+	measure 'Average Amount' = AVERAGE ( fact_transactions[amount] )
+		formatString: #,0.00
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 87577884-da6c-431a-993f-92e313eec174
+
+	/// Distinct fraud bursts (labelled frauds at most 10 minutes apart, treated as one attack). Many frauds in an hour can be a single attack, so read hourly counts together with this. Duplicate copies carry no burst id.
+	measure 'Fraud Bursts' = DISTINCTCOUNTNOBLANK ( fact_transactions[fraud_burst_id] )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 44c57738-e48a-48df-af11-264f479ecfca
+
+	/// Each amount band's share of the labelled frauds in the current scope.
+	measure 'Share of Labelled Frauds' =
+			IF (
+			    ISBLANK ( [Transactions] ),
+			    BLANK (),
+			    DIVIDE ( COALESCE ( [Actual Fraud Transactions], 0 ), CALCULATE ( [Actual Fraud Transactions], REMOVEFILTERS ( dim_amount_band ) ) )
+			)
+		formatString: 0.0%
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 695e53d9-5ec0-4816-9ad7-742d7e204cb5
+
+	/// Each amount band's share of the labelled fraud value in the current scope.
+	measure 'Share of Labelled Fraud Value' =
+			IF (
+			    ISBLANK ( [Transactions] ),
+			    BLANK (),
+			    DIVIDE ( COALESCE ( [Labelled Fraud Value], 0 ), CALCULATE ( [Labelled Fraud Value], REMOVEFILTERS ( dim_amount_band ) ) )
+			)
+		formatString: 0.0%
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 7b90b2f6-d407-4d16-9bb5-82fdb63f5c66
+
+	/// Fraud rate of an amount band divided by the rate across all bands in the same scope (1.0 = average).
+	measure 'Fraud Lift vs All Amount Bands' = DIVIDE ( [Fraud Rate], CALCULATE ( [Fraud Rate], REMOVEFILTERS ( dim_amount_band ) ) )
+		formatString: 0.0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: ddbf9bed-bf12-4c02-b501-e31a0eeb6f66
+
+	/// Extra copies of identical records (kept in business totals, left out of modelling).
+	measure 'Duplicate Copies' = CALCULATE ( [Transactions], fact_transactions[is_exact_duplicate] = 1 )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 5356a8d3-b66f-492a-b167-848837696199
+
+	/// Subtitle text for the whole-file cards.
+	measure 'Duplicate Note' =
+			IF (
+			    ISBLANK ( [Transactions] ),
+			    BLANK (),
+			    "Includes " & FORMAT ( COALESCE ( [Duplicate Copies], 0 ), "#,0" ) & " exact duplicate copies ("
+			        & FORMAT ( COALESCE ( CALCULATE ( [Actual Fraud Transactions], fact_transactions[is_exact_duplicate] = 1 ), 0 ), "#,0" )
+			        & " labelled frauds). Without them: "
+			        & FORMAT ( COALESCE ( CALCULATE ( [Transactions], fact_transactions[is_exact_duplicate] = 0 ), 0 ), "#,0" ) & " transactions, "
+			        & FORMAT ( COALESCE ( CALCULATE ( [Actual Fraud Transactions], fact_transactions[is_exact_duplicate] = 0 ), 0 ), "#,0" )
+			        & " labelled frauds, labelled fraud value "
+			        & FORMAT ( COALESCE ( CALCULATE ( [Labelled Fraud Value], fact_transactions[is_exact_duplicate] = 0 ), 0 ), "#,0.00" )
+			        & ". The model and every test-window number use rows without copies."
+			)
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 012e0f98-0436-470f-8544-7c34845e9909
+
+	/// Transactions in the chronological test window (ignores part and band filters).
+	measure 'Test Transactions' = CALCULATE ( [Transactions], REMOVEFILTERS ( dim_part ), REMOVEFILTERS ( dim_risk_band ), dim_part[time_split_part] = "test" )
+		formatString: #,0
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: b6891b77-77c1-4296-a823-203ee6fc0f22
+
+	/// Labelled frauds in the test window.
+	measure 'Test Actual Frauds' = CALCULATE ( [Actual Fraud Transactions], REMOVEFILTERS ( dim_part ), REMOVEFILTERS ( dim_risk_band ), dim_part[time_split_part] = "test" )
+		formatString: #,0
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: ac1be2f9-e6db-465b-93a5-c487ff52807f
+
+	/// Model alerts (High band) in the test window - PREDICTIONS sent to review, not confirmed fraud.
+	measure 'Test Alerts' = CALCULATE ( [Transactions], REMOVEFILTERS ( dim_part ), REMOVEFILTERS ( dim_risk_band ), dim_part[time_split_part] = "test", dim_risk_band[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: d21b49f9-b42d-415e-8e41-835d27334eaa
+
+	/// Test-window alerts whose historical label is fraud.
+	measure 'Test Alerts Labelled Fraud' = CALCULATE ( [Actual Fraud Transactions], REMOVEFILTERS ( dim_part ), REMOVEFILTERS ( dim_risk_band ), dim_part[time_split_part] = "test", dim_risk_band[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: 85a48ce1-57a9-497e-90f5-816be209ba03
+
+	/// Test-window alerts whose historical label is legitimate (false alarms).
+	measure 'Test Genuine Payments Alerted' = CALCULATE ( [Legitimate Transactions], REMOVEFILTERS ( dim_part ), REMOVEFILTERS ( dim_risk_band ), dim_part[time_split_part] = "test", dim_risk_band[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: 99b8595b-b23a-4a67-a75f-682a89994703
+
+	/// Fraud bursts (attacks) in the test window - the real sample size behind every test interval.
+	measure 'Test Fraud Bursts' = CALCULATE ( [Fraud Bursts], REMOVEFILTERS ( dim_part ), REMOVEFILTERS ( dim_risk_band ), dim_part[time_split_part] = "test" )
+		formatString: #,0
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: 3d99e3e4-46f0-430b-9265-dbaa95a02414
+
+	/// Card subtitle with its denominator.
+	measure 'Test Frauds Alerted Text' =
+			IF (
+			    ISBLANK ( [Test Actual Frauds] ),
+			    BLANK (),
+			    FORMAT ( COALESCE ( [Test Alerts Labelled Fraud], 0 ), "#,0" ) & " of " & FORMAT ( [Test Actual Frauds], "#,0" )
+			        & " labelled frauds in the test window were alerted ("
+			        & FORMAT ( DIVIDE ( COALESCE ( [Test Alerts Labelled Fraud], 0 ), [Test Actual Frauds] ), "0%" ) & ")"
+			)
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: 1c58917f-8a64-4019-a158-bd9d7e9583f9
+
+	/// Header text of the prediction card group.
+	measure 'Test Window Text' =
+			"Model scope: test window only - elapsed hours "
+			    & FORMAT ( CALCULATE ( MIN ( dim_part[first_elapsed_hour] ), REMOVEFILTERS ( dim_part ), dim_part[time_split_part] = "test" ), "0.0" )
+			    & " to "
+			    & FORMAT ( CALCULATE ( MAX ( dim_part[last_elapsed_hour] ), REMOVEFILTERS ( dim_part ), dim_part[time_split_part] = "test" ), "0.0" )
+			    & ", " & FORMAT ( COALESCE ( [Test Transactions], 0 ), "#,0" ) & " transactions, "
+			    & FORMAT ( COALESCE ( [Test Actual Frauds], 0 ), "#,0" ) & " labelled frauds"
+		displayFolder: 2 Test window - model alerts (fixed scope)
+		lineageTag: 1da818f2-6b0f-4691-b715-ff98c20a4681
+
+	/// Transactions the model scored out-of-sample (validation + test only), whatever band is selected.
+	measure 'Scored Transactions' = CALCULATE ( [Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[is_scored] = 1 )
+		formatString: #,0
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: e9b59131-d90c-430c-b225-050d2685e99a
+
+	/// Model alerts in the current scope - predictions, not confirmed fraud.
+	measure 'Alerts (High Band)' = CALCULATE ( [Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 39c04bb9-e13d-4504-9ad6-db82d1e35103
+
+	/// True positives: alerts whose historical label is fraud.
+	measure 'Alerted Labelled Frauds (TP)' = CALCULATE ( [Actual Fraud Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: c8cfac74-ba75-407f-883c-fee1e9dd2e58
+
+	/// False positives: alerts whose historical label is legitimate.
+	measure 'Genuine Payments Alerted (FP)' = CALCULATE ( [Legitimate Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: fb8b7109-deed-44a0-af47-3eabd5af1663
+
+	/// False negatives: labelled frauds the model scored but did not alert. 'Not scored' rows are never counted.
+	measure 'Labelled Frauds Not Alerted (FN)' = CALCULATE ( [Actual Fraud Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[risk_band] IN { "Medium", "Low" } )
+		formatString: #,0
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 9078a320-1207-4acc-87b1-f6ce4705be51
+
+	/// True negatives among scored rows.
+	measure 'Genuine Payments Not Alerted (TN)' = CALCULATE ( [Legitimate Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[risk_band] IN { "Medium", "Low" } )
+		formatString: #,0
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 685e093e-1efa-4b4d-abf0-f46dc1b9f19b
+
+	/// Share of alerts that were labelled fraud (0 when alerts exist but none was fraud; BLANK when there are no alerts).
+	measure 'Precision (High Band)' = DIVIDE ( COALESCE ( [Alerted Labelled Frauds (TP)], 0 ), COALESCE ( [Alerted Labelled Frauds (TP)], 0 ) + COALESCE ( [Genuine Payments Alerted (FP)], 0 ) )
+		formatString: 0.000
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 23e8de92-6a29-46f2-9a42-815158401f49
+
+	/// Share of scored labelled frauds that were alerted.
+	measure 'Recall (High Band)' = DIVIDE ( COALESCE ( [Alerted Labelled Frauds (TP)], 0 ), COALESCE ( [Alerted Labelled Frauds (TP)], 0 ) + COALESCE ( [Labelled Frauds Not Alerted (FN)], 0 ) )
+		formatString: 0.000
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 770f15f9-3edd-45c7-930a-b1f3edf0ef75
+
+	/// Harmonic mean of precision and recall.
+	measure 'F1 (High Band)' = DIVIDE ( 2 * [Precision (High Band)] * [Recall (High Band)], [Precision (High Band)] + [Recall (High Band)] )
+		formatString: 0.000
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 2612629c-0747-42e1-80ef-f364fa8bce13
+
+	/// Alert rate against the budget (the High band was set at the validation budget).
+	measure 'Alerts per 1000 Scored' = DIVIDE ( COALESCE ( [Alerts (High Band)], 0 ), [Scored Transactions] ) * 1000
+		formatString: 0.00
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: dc40d7cc-da32-4ea4-bc6f-1f929191e0b6
+
+	/// Rows of a band per 1,000 scored transactions (use with the band on rows).
+	measure 'Band per 1000 Scored' = DIVIDE ( [Transactions], CALCULATE ( [Transactions], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[is_scored] = 1 ) ) * 1000
+		formatString: 0.00
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 8810bdaa-0bf5-4c65-889c-0822c6c90242
+
+	/// Labelled fraud value inside alerted transactions - reachable only if those payments were HELD in real time.
+	measure 'Labelled Fraud Value Alerted' = CALCULATE ( [Labelled Fraud Value], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[risk_band] = "High" )
+		formatString: #,0.00
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: dc880a17-aab3-49fe-a1fa-11b2e85101c9
+
+	/// Share of the scored labelled fraud value that sits in alerted transactions (gross; hold upper bound).
+	measure 'Share of Labelled Fraud Value Alerted' =
+			DIVIDE (
+			    COALESCE ( [Labelled Fraud Value Alerted], 0 ),
+			    CALCULATE ( [Labelled Fraud Value], REMOVEFILTERS ( dim_risk_band ), dim_risk_band[is_scored] = 1 )
+			)
+		formatString: 0.0%
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: e82e1400-ca70-4f73-825d-8e4defb2aefe
+
+	/// False alarms an analyst reviews for each labelled fraud found.
+	measure 'Genuine Payments per Alerted Fraud' = DIVIDE ( COALESCE ( [Genuine Payments Alerted (FP)], 0 ), [Alerted Labelled Frauds (TP)] )
+		formatString: 0.00
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: a13296b3-68cc-4b12-9796-2f7bd2f4f42e
+
+	/// Value for the 'what each band holds' 100% bar (metric on the axis, band in the legend).
+	measure 'Band Mix Value' =
+			SWITCH (
+			    SELECTEDVALUE ( band_mix_metric[metric_code] ),
+			    "transactions", [Transactions],
+			    "frauds", [Actual Fraud Transactions],
+			    "fraud_value", [Labelled Fraud Value]
+			)
+		formatString: #,0.00
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 58d5948c-b146-475b-a961-c27ecd186f30
+
+	/// Subtitle of the band mix bar (computed, never typed); BLANK where nothing was scored.
+	measure 'High Band Takeaway' =
+			IF (
+			    ISBLANK ( [Scored Transactions] ),
+			    BLANK (),
+			    "High band: " & FORMAT ( DIVIDE ( COALESCE ( [Alerts (High Band)], 0 ), [Scored Transactions] ), "0.00%" )
+			        & " of transactions hold "
+			        & IF ( ISBLANK ( [Recall (High Band)] ), "n/a", FORMAT ( [Recall (High Band)], "0.0%" ) ) & " of labelled frauds and "
+			        & IF ( ISBLANK ( [Share of Labelled Fraud Value Alerted] ), "n/a", FORMAT ( [Share of Labelled Fraud Value Alerted], "0.0%" ) )
+			        & " of labelled fraud value"
+			)
+		displayFolder: 3 Risk bands - predictions (follow the page's part filter)
+		lineageTag: 23f81a67-fb8b-420d-8f66-378d45abcaf5
+
+	/// Precision at the High band (2 per 1,000) on the test window, computed from the fact table.
+	measure 'Test Precision' = CALCULATE ( [Precision (High Band)], REMOVEFILTERS ( dim_part ), dim_part[time_split_part] = "test" )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 2c5466d1-0479-4546-bbf8-4e2e77ed019e
+
+	/// Recall at the High band (2 per 1,000) on the test window, computed from the fact table.
+	measure 'Test Recall' = CALCULATE ( [Recall (High Band)], REMOVEFILTERS ( dim_part ), dim_part[time_split_part] = "test" )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 57ad5409-4499-42ee-b6bb-d934bb6a5631
+
+	/// F1 at the High band (2 per 1,000) on the test window, computed from the fact table.
+	measure 'Test F1' = CALCULATE ( [F1 (High Band)], REMOVEFILTERS ( dim_part ), dim_part[time_split_part] = "test" )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 4af3b75e-c975-4d63-b579-926148f5f2af
+
+	/// PR-AUC of a model with no skill = the test fraud rate; compare the Test PR-AUC with this, not with 0.5.
+	measure 'Test No-Skill PR-AUC' = DIVIDE ( COALESCE ( [Test Actual Frauds], 0 ), [Test Transactions] )
+		formatString: 0.0000
+		displayFolder: 4 Model performance
+		lineageTag: 2fa2e7d1-b639-4d50-8172-cbed935d090a
+
+	/// Labelled frauds for charts over hours: 0 (not a gap) for an hour with transactions but no fraud.
+	measure 'Actual Fraud Transactions (0 if none)' = IF ( ISBLANK ( [Transactions] ), BLANK (), COALESCE ( [Actual Fraud Transactions], 0 ) )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: 20f5c49b-f8bd-4be8-91ea-4c82eebdc344
+
+	/// Fraud bursts for charts over hours: 0 (not a gap) for an hour with transactions but no fraud.
+	measure 'Fraud Bursts (0 if none)' = IF ( ISBLANK ( [Transactions] ), BLANK (), COALESCE ( [Fraud Bursts], 0 ) )
+		formatString: #,0
+		displayFolder: 1 Actual labels (historical)
+		lineageTag: c6940438-66e1-4311-bfdb-d342812e96e6
+
+	column transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 33c46bdd-e632-45bd-9b2a-4fa2945b641d
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = User
+
+	column time_seconds
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 29160848-66dd-4865-a244-a47271263e50
+		summarizeBy: none
+		sourceColumn: time_seconds
+
+		annotation SummarizationSetBy = User
+
+	column elapsed_hour
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 97417da9-edc4-4595-8062-1e890dbee879
+		summarizeBy: none
+		sourceColumn: elapsed_hour
+
+		annotation SummarizationSetBy = User
+
+	column amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a420fd38-5175-40d1-8dd9-8f194e45064f
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = User
+
+	column amount_band_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b34dba0a-7444-4bc4-8e3b-763f32f747c5
+		summarizeBy: none
+		sourceColumn: amount_band_id
+
+		annotation SummarizationSetBy = User
+
+	column actual_fraud
+		dataType: int64
+		formatString: 0
+		lineageTag: 895f5fb9-437f-4854-a6f8-0235a4b22f8d
+		summarizeBy: none
+		sourceColumn: actual_fraud
+
+		annotation SummarizationSetBy = User
+
+	column actual_class
+		dataType: string
+		lineageTag: a88bfba6-3617-4e33-9e2f-2a3ef3b843b4
+		summarizeBy: none
+		sourceColumn: actual_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column fraud_burst_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fb1ad791-8592-49fc-80a4-93d307b05cd6
+		summarizeBy: none
+		sourceColumn: fraud_burst_id
+
+		annotation SummarizationSetBy = User
+
+	column is_exact_duplicate
+		dataType: int64
+		formatString: 0
+		lineageTag: 3738e7bf-6d72-4c9f-b8b8-983b38a19375
+		summarizeBy: none
+		sourceColumn: is_exact_duplicate
+
+		annotation SummarizationSetBy = User
+
+	column copy_status
+		dataType: string
+		lineageTag: cd2294ab-556e-4ee8-9760-d3f2f97b72d7
+		summarizeBy: none
+		sourceColumn: copy_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_split_part
+		dataType: string
+		isHidden
+		lineageTag: 05989de6-e561-40ae-b414-50bc04ed052b
+		summarizeBy: none
+		sourceColumn: time_split_part
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_band
+		dataType: string
+		isHidden
+		lineageTag: 77594310-ed0f-4772-a3e0-7c803eae6de1
+		summarizeBy: none
+		sourceColumn: risk_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_score
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 179f9671-c0cc-4c05-a2b3-fde1eb1b899b
+		summarizeBy: none
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = User
+
+	column risk_rank_in_part
+		dataType: int64
+		formatString: 0
+		lineageTag: 518c680b-1442-48a1-b5a4-343f6ca16791
+		summarizeBy: none
+		sourceColumn: risk_rank_in_part
+
+		annotation SummarizationSetBy = User
+
+	partition fact_transactions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "fact_transactions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"transaction_id", Int64.Type},
+				        {"time_seconds", Int64.Type},
+				        {"elapsed_hour", Int64.Type},
+				        {"amount", type number},
+				        {"amount_band_id", Int64.Type},
+				        {"actual_fraud", Int64.Type},
+				        {"actual_class", type text},
+				        {"fraud_burst_id", Int64.Type},
+				        {"is_exact_duplicate", Int64.Type},
+				        {"copy_status", type text},
+				        {"time_split_part", type text},
+				        {"risk_band", type text},
+				        {"risk_score", type number},
+				        {"risk_rank_in_part", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

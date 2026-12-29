@@ -1,0 +1,256 @@
+table risk_exposure
+	lineageTag: c3173f0f-f033-4755-b005-2d2dbd090bd8
+
+	/// Share of the part's labelled fraud value reachable by one action at one review delay (BLANK if ambiguous).
+	measure 'Exposure Share' = SELECTEDVALUE ( risk_exposure[share] )
+		formatString: 0.0%
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: d686fe59-4238-4e32-bdfe-1cf0b7ca7cd5
+
+	/// Action A (real-time hold) at the High-band budget, as a flat reference line next to the B curve. It removes the chart's own filters on the action and the review delay.
+	measure 'Hold Share (A)' =
+			CALCULATE (
+			    SELECTEDVALUE ( risk_exposure[share] ),
+			    REMOVEFILTERS ( risk_exposure[review_minutes], risk_exposure[action], risk_exposure[action_sort] ),
+			    risk_exposure[action_code] = "A",
+			    risk_exposure[is_high_band_budget] = 1
+			)
+		formatString: 0.0%
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 34d05032-bd7b-4c03-980c-00d0687cac51
+
+	/// Action B with an instant review (the most a review after the payment can reach).
+	measure 'Review Share at 0 Minutes (B)' =
+			CALCULATE (
+			    SELECTEDVALUE ( risk_exposure[share] ),
+			    REMOVEFILTERS ( risk_exposure[action], risk_exposure[action_sort] ),
+			    risk_exposure[action_code] = "B",
+			    risk_exposure[review_minutes] = 0,
+			    risk_exposure[is_high_band_budget] = 1
+			)
+		formatString: 0.0%
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 3da07daa-a10e-44c8-864e-70a9a72da173
+
+	/// Subtitle of the exposure chart; BLANK unless exactly one part (page filter) is in scope.
+	measure 'Exposure Range Text' =
+			IF (
+			    ISBLANK ( [Review Share at 0 Minutes (B)] ) || ISBLANK ( [Review Share at 0 Minutes (B) Low] )
+			        || ISBLANK ( [Review Share at 0 Minutes (B) High] ),
+			    BLANK (),
+			    "B at 0 minutes: " & FORMAT ( [Review Share at 0 Minutes (B)], "0%" ) & " (between "
+			        & FORMAT ( [Review Share at 0 Minutes (B) Low], "0%" ) & " and " & FORMAT ( [Review Share at 0 Minutes (B) High], "0%" )
+			        & " if any one attack is left out). A and B overlap - never add them."
+			)
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 2d531325-8d8b-4136-b746-b9106c99451a
+
+	/// The lowest B-at-0-minutes share when any one attack burst is left out (how much one attack moves it).
+	measure 'Review Share at 0 Minutes (B) Low' =
+			CALCULATE (
+			    SELECTEDVALUE ( risk_exposure[share_one_burst_left_out_low] ),
+			    REMOVEFILTERS ( risk_exposure[action], risk_exposure[action_sort] ),
+			    risk_exposure[action_code] = "B",
+			    risk_exposure[review_minutes] = 0,
+			    risk_exposure[is_high_band_budget] = 1
+			)
+		formatString: 0.0%
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: abcf71ac-9fb2-4faf-9d2b-a76b3aea4d57
+
+	/// The highest B-at-0-minutes share when any one attack burst is left out (how much one attack moves it).
+	measure 'Review Share at 0 Minutes (B) High' =
+			CALCULATE (
+			    SELECTEDVALUE ( risk_exposure[share_one_burst_left_out_high] ),
+			    REMOVEFILTERS ( risk_exposure[action], risk_exposure[action_sort] ),
+			    risk_exposure[action_code] = "B",
+			    risk_exposure[review_minutes] = 0,
+			    risk_exposure[is_high_band_budget] = 1
+			)
+		formatString: 0.0%
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 2a8b0992-227a-45ee-89a1-30be40844c4f
+
+	column part
+		dataType: string
+		isHidden
+		lineageTag: 00906b8d-9c19-4ab6-87aa-3f192ba3ad07
+		summarizeBy: none
+		sourceColumn: part
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_per_1000
+		dataType: double
+		lineageTag: 6bb30ca6-7341-478d-bd76-81543dac4b4e
+		summarizeBy: none
+		sourceColumn: budget_per_1000
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_high_band_budget
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1176c41f-f821-43a9-9de5-f044763ca5dd
+		summarizeBy: none
+		sourceColumn: is_high_band_budget
+
+		annotation SummarizationSetBy = User
+
+	column alerts
+		dataType: int64
+		formatString: 0
+		lineageTag: 1dc060e6-09d7-40e3-b02f-5fecec83b47b
+		summarizeBy: none
+		sourceColumn: alerts
+
+		annotation SummarizationSetBy = User
+
+	column genuine_payments_alerted
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ee6a35e-cc42-44aa-b72a-a288ea1c5cc6
+		summarizeBy: none
+		sourceColumn: genuine_payments_alerted
+
+		annotation SummarizationSetBy = User
+
+	column part_labelled_fraud_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6d9564c2-a2fc-4b1a-8088-898865e914f3
+		summarizeBy: none
+		sourceColumn: part_labelled_fraud_value
+
+		annotation SummarizationSetBy = User
+
+	column action_code
+		dataType: string
+		isHidden
+		lineageTag: 84c08756-c269-4ee6-91c6-0f0960c0e061
+		summarizeBy: none
+		sourceColumn: action_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column action
+		dataType: string
+		lineageTag: 16b351a6-01a1-47c6-b35a-f65784153001
+		summarizeBy: none
+		sourceColumn: action
+		sortByColumn: action_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9505b9c8-d5ea-4201-82ce-46c0101a2ee4
+		summarizeBy: none
+		sourceColumn: action_sort
+
+		annotation SummarizationSetBy = User
+
+	column review_minutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 06f1f9ff-c037-4118-8273-4670f76b2c62
+		summarizeBy: none
+		sourceColumn: review_minutes
+
+		annotation SummarizationSetBy = User
+
+	column labelled_fraud_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9ae51d15-fc1d-4217-a1da-317bf515b760
+		summarizeBy: none
+		sourceColumn: labelled_fraud_value
+
+		annotation SummarizationSetBy = User
+
+	column share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8b5705ee-0490-4b98-a87f-7b9279d10cda
+		summarizeBy: none
+		sourceColumn: share
+
+		annotation SummarizationSetBy = User
+
+	column share_without_largest_fraud
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 22d5f85f-9eb0-4718-a66a-6af0f92ea91c
+		summarizeBy: none
+		sourceColumn: share_without_largest_fraud
+
+		annotation SummarizationSetBy = User
+
+	column share_one_burst_left_out_low
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 53857071-0e05-4aec-84f2-0f63a8166421
+		summarizeBy: none
+		sourceColumn: share_one_burst_left_out_low
+
+		annotation SummarizationSetBy = User
+
+	column share_one_burst_left_out_high
+		dataType: double
+		formatString: 0.0%
+		lineageTag: d8cf3410-8b64-49c9-b16b-2f54616dd336
+		summarizeBy: none
+		sourceColumn: share_one_burst_left_out_high
+
+		annotation SummarizationSetBy = User
+
+	column frauds
+		dataType: int64
+		formatString: 0
+		lineageTag: 111d1f06-8678-4192-ba39-07613d8a5b07
+		summarizeBy: none
+		sourceColumn: frauds
+
+		annotation SummarizationSetBy = User
+
+	column assumption
+		dataType: string
+		lineageTag: 193175d1-f519-487f-8625-312d7ad7550e
+		summarizeBy: none
+		sourceColumn: assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	partition risk_exposure = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "risk_exposure.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"part", type text},
+				        {"budget_per_1000", type number},
+				        {"is_high_band_budget", Int64.Type},
+				        {"alerts", Int64.Type},
+				        {"genuine_payments_alerted", Int64.Type},
+				        {"part_labelled_fraud_value", type number},
+				        {"action_code", type text},
+				        {"action", type text},
+				        {"action_sort", Int64.Type},
+				        {"review_minutes", Int64.Type},
+				        {"labelled_fraud_value", type number},
+				        {"share", type number},
+				        {"share_without_largest_fraud", type number},
+				        {"share_one_burst_left_out_low", type number},
+				        {"share_one_burst_left_out_high", type number},
+				        {"frauds", Int64.Type},
+				        {"assumption", type text}
+				    }, "en-US")
+				in
+				    Typed
+

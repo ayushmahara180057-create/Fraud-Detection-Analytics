@@ -1,0 +1,203 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "598ac280f31826783435",
+  "position": {
+    "x": 20,
+    "y": 610,
+    "z": 8000,
+    "height": 450,
+    "width": 1180,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "eda_segments_training.segment",
+              "nativeQueryRef": "segment"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "transactions"
+                }
+              },
+              "queryRef": "eda_segments_training.transactions",
+              "nativeQueryRef": "transactions"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "frauds"
+                }
+              },
+              "queryRef": "eda_segments_training.frauds",
+              "nativeQueryRef": "frauds"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "lift"
+                }
+              },
+              "queryRef": "eda_segments_training.lift",
+              "nativeQueryRef": "lift"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "lift_robust_low"
+                }
+              },
+              "queryRef": "eda_segments_training.lift_robust_low",
+              "nativeQueryRef": "lift_robust_low"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "lift_robust_high"
+                }
+              },
+              "queryRef": "eda_segments_training.lift_robust_high",
+              "nativeQueryRef": "lift_robust_high"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "eda_segments_training"
+                    }
+                  },
+                  "Property": "verdict"
+                }
+              },
+              "queryRef": "eda_segments_training.verdict",
+              "nativeQueryRef": "verdict"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "eda_segments_training"
+                  }
+                },
+                "Property": "segment"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Phase 3 segments - training rows only, not affected by slicers'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

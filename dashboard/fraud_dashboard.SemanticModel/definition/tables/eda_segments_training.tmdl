@@ -1,0 +1,150 @@
+table eda_segments_training
+	lineageTag: 21a4f0a4-16ec-41a5-85d4-1b13418ad2b5
+
+	column segment
+		dataType: string
+		lineageTag: 624079f1-08b6-4464-816e-8e3644347904
+		summarizeBy: none
+		sourceColumn: segment
+		sortByColumn: segment_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b000de6-23ab-4927-9791-0ca4e962ae1f
+		summarizeBy: none
+		sourceColumn: segment_sort
+
+		annotation SummarizationSetBy = User
+
+	column transactions
+		dataType: int64
+		formatString: 0
+		lineageTag: 475f8de2-aa3b-449a-a4a5-49970a0ae2c6
+		summarizeBy: none
+		sourceColumn: transactions
+
+		annotation SummarizationSetBy = User
+
+	column frauds
+		dataType: int64
+		formatString: 0
+		lineageTag: e75a6f83-83aa-4cb8-b651-30836177f1c9
+		summarizeBy: none
+		sourceColumn: frauds
+
+		annotation SummarizationSetBy = User
+
+	column fraud_rate_pct
+		dataType: double
+		lineageTag: 8e814b00-8629-440f-94e6-afca76c3cd0f
+		summarizeBy: none
+		sourceColumn: fraud_rate_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lift
+		dataType: double
+		lineageTag: b47f0933-e1b2-4d80-b02e-3b7f03c84838
+		summarizeBy: none
+		sourceColumn: lift
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lift_robust_low
+		dataType: double
+		lineageTag: 3c65aaf3-bfc7-4922-b47a-a8f836a21edb
+		summarizeBy: none
+		sourceColumn: lift_robust_low
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lift_robust_high
+		dataType: double
+		lineageTag: e13e1379-7a8e-4fac-9a89-f4afc94e5fce
+		summarizeBy: none
+		sourceColumn: lift_robust_high
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column verdict
+		dataType: string
+		lineageTag: 63bdafc0-7845-4db1-a194-287d42627051
+		summarizeBy: none
+		sourceColumn: verdict
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_of_frauds_pct
+		dataType: double
+		lineageTag: a9ffe717-e421-4e52-8882-ef8ae8095ef8
+		summarizeBy: none
+		sourceColumn: share_of_frauds_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fraud_amount
+		dataType: double
+		lineageTag: 32bfd385-820e-4ae4-965e-7a4ab7f51ae5
+		summarizeBy: none
+		sourceColumn: fraud_amount
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column share_of_fraud_value_pct
+		dataType: double
+		lineageTag: fb610af0-851b-41bd-965f-93718bdf5c6e
+		summarizeBy: none
+		sourceColumn: share_of_fraud_value_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rows_used
+		dataType: string
+		lineageTag: 295fbef4-6543-4990-9828-50bed8187b1c
+		summarizeBy: none
+		sourceColumn: rows_used
+
+		annotation SummarizationSetBy = Automatic
+
+	partition eda_segments_training = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "eda_segments_training.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"segment", type text},
+				        {"segment_sort", Int64.Type},
+				        {"transactions", Int64.Type},
+				        {"frauds", Int64.Type},
+				        {"fraud_rate_pct", type number},
+				        {"lift", type number},
+				        {"lift_robust_low", type number},
+				        {"lift_robust_high", type number},
+				        {"verdict", type text},
+				        {"share_of_frauds_pct", type number},
+				        {"fraud_amount", type number},
+				        {"share_of_fraud_value_pct", type number},
+				        {"rows_used", type text}
+				    }, "en-US")
+				in
+				    Typed
+

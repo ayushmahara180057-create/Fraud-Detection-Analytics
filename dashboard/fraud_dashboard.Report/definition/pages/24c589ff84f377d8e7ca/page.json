@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "24c589ff84f377d8e7ca",
+  "displayName": "Alert operations (test window)",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "307891e6db43a9033740",
+        "ordinal": 0,
+        "type": "Categorical",
+        "howCreated": "User",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_part"
+              }
+            },
+            "Property": "time_split_part"
+          }
+        },
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_part",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "time_split_part"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'test'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "dc9476c5632e2afeadab",
+      "target": "eedd3cc23453b1049c17",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dc9476c5632e2afeadab",
+      "target": "010bab4c25fbc7784be4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "265fdcbc65d039b24a53",
+      "target": "eedd3cc23453b1049c17",
+      "type": "NoFilter"
+    },
+    {
+      "source": "265fdcbc65d039b24a53",
+      "target": "010bab4c25fbc7784be4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "390a481c2ae09c47e31c",
+      "target": "eedd3cc23453b1049c17",
+      "type": "NoFilter"
+    },
+    {
+      "source": "390a481c2ae09c47e31c",
+      "target": "010bab4c25fbc7784be4",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["ExportFolder","fact_transactions","dim_hour","dim_amount_band","dim_risk_band","dim_part","dim_operating_point","band_mix_metric","model_metrics","model_comparison_validation","confusion_matrix_test","curve_points","risk_exposure","risk_queue_replay","alert_rate_control","alert_queue_test","eda_segments_training"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_transactions
+ref table dim_hour
+ref table dim_amount_band
+ref table dim_risk_band
+ref table dim_part
+ref table dim_operating_point
+ref table band_mix_metric
+ref table model_metrics
+ref table model_comparison_validation
+ref table confusion_matrix_test
+ref table curve_points
+ref table risk_exposure
+ref table risk_queue_replay
+ref table alert_rate_control
+ref table alert_queue_test
+ref table eda_segments_training
+
+ref cultureInfo en-US
+

@@ -1,0 +1,104 @@
+table dim_risk_band
+	lineageTag: a3ef13eb-128f-4d26-a072-363f056ed47f
+
+	column risk_band
+		dataType: string
+		lineageTag: 97beb9af-b7c3-400d-93cb-8afd368f17d7
+		summarizeBy: none
+		sourceColumn: risk_band
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a45b3f63-c9e5-4751-b8be-ccaf9bb85311
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column is_scored
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e09acd2-477f-4163-9b27-e657ab10b0e4
+		summarizeBy: none
+		sourceColumn: is_scored
+
+		annotation SummarizationSetBy = User
+
+	column band_budget_per_1000
+		dataType: double
+		lineageTag: 6c1086db-5ef4-4231-ac5f-59c7562b0856
+		summarizeBy: none
+		sourceColumn: band_budget_per_1000
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cumulative_budget_per_1000
+		dataType: double
+		lineageTag: 85357dc0-1b3f-4e91-9790-9c47a6efbcdb
+		summarizeBy: none
+		sourceColumn: cumulative_budget_per_1000
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column score_lower_bound_validation
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 1d7104a4-9da1-4a30-8444-6935646c4a57
+		summarizeBy: none
+		sourceColumn: score_lower_bound_validation
+
+		annotation SummarizationSetBy = User
+
+	column action
+		dataType: string
+		lineageTag: 782eb55d-bbfb-4318-a534-1b8f5995e1e2
+		summarizeBy: none
+		sourceColumn: action
+
+		annotation SummarizationSetBy = Automatic
+
+	column meaning
+		dataType: string
+		lineageTag: f3a8d203-4735-44eb-8197-c8710c3c565d
+		summarizeBy: none
+		sourceColumn: meaning
+
+		annotation SummarizationSetBy = Automatic
+
+	column colour_hex
+		dataType: string
+		lineageTag: 64ec6901-a722-4a3f-ac26-f9bcac30d7b3
+		summarizeBy: none
+		sourceColumn: colour_hex
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_risk_band = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "dim_risk_band.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"risk_band", type text},
+				        {"sort_order", Int64.Type},
+				        {"is_scored", Int64.Type},
+				        {"band_budget_per_1000", type number},
+				        {"cumulative_budget_per_1000", type number},
+				        {"score_lower_bound_validation", type number},
+				        {"action", type text},
+				        {"meaning", type text},
+				        {"colour_hex", type text}
+				    }, "en-US")
+				in
+				    Typed
+

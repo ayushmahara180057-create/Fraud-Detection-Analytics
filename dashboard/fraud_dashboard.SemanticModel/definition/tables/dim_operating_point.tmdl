@@ -1,0 +1,56 @@
+table dim_operating_point
+	lineageTag: 3a84ffac-e9c5-4c66-9c5c-912d1be2ced1
+
+	column op_code
+		dataType: string
+		isHidden
+		lineageTag: 9cb0cd2b-58d6-4b37-9953-51d4969450c7
+		summarizeBy: none
+		sourceColumn: op_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column operating_point
+		dataType: string
+		lineageTag: 1d01785d-7831-4172-8833-c3e2d39d5480
+		summarizeBy: none
+		sourceColumn: operating_point
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5e8a4e34-d2bc-4cb2-8311-833de728dce9
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column alert_budget_per_1000
+		dataType: double
+		lineageTag: bb1d79f0-2dac-4d49-aade-92ec2406e1e0
+		summarizeBy: none
+		sourceColumn: alert_budget_per_1000
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_operating_point = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "dim_operating_point.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"op_code", type text},
+				        {"operating_point", type text},
+				        {"sort_order", Int64.Type},
+				        {"alert_budget_per_1000", type number}
+				    }, "en-US")
+				in
+				    Typed
+

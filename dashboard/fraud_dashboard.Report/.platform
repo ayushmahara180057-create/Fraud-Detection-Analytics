@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "fraud_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "515d9bbc-da82-446a-9f3e-eddb2a6ade09"
+  }
+}

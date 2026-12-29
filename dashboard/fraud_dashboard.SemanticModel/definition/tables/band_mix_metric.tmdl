@@ -1,0 +1,45 @@
+table band_mix_metric
+	lineageTag: b0de0a18-4780-4b34-9a03-377df585e233
+
+	column metric_code
+		dataType: string
+		isHidden
+		lineageTag: 94392122-fcfa-42b4-b314-5c5e201d4939
+		summarizeBy: none
+		sourceColumn: metric_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric
+		dataType: string
+		lineageTag: 58fb8096-7952-4636-bbd9-e531aa5c0cef
+		summarizeBy: none
+		sourceColumn: metric
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9cd18ba4-528d-4c0e-a365-1f77d48f5b38
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	partition band_mix_metric = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "band_mix_metric.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"metric_code", type text},
+				        {"metric", type text},
+				        {"sort_order", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

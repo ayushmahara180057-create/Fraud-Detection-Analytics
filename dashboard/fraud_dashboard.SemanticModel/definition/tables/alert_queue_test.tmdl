@@ -1,0 +1,99 @@
+table alert_queue_test
+	lineageTag: 4658b0af-3a73-45f3-bd72-fb4b252faa4d
+
+	column transaction_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: baf3ebef-d80b-4340-bb43-499b0dfc23bc
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = User
+
+	column arrival_order
+		dataType: int64
+		formatString: 0
+		lineageTag: be5d92e2-9544-4e50-bc4f-e2e599d828bc
+		summarizeBy: none
+		sourceColumn: arrival_order
+
+		annotation SummarizationSetBy = User
+
+	column minutes_to_review_end_chosen_policy
+		dataType: double
+		lineageTag: 3eba97b6-bef8-439a-a365-984864461ffb
+		summarizeBy: none
+		sourceColumn: minutes_to_review_end_chosen_policy
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_vs_typical
+		dataType: double
+		lineageTag: 0f2e8bcc-69dd-41e3-b7be-e89d4d8a8940
+		summarizeBy: none
+		sourceColumn: net_vs_typical
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column strong_component_block
+		dataType: double
+		lineageTag: 07635318-29d5-47e6-afde-2fb69862cb74
+		summarizeBy: none
+		sourceColumn: strong_component_block
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column amount_effect
+		dataType: double
+		lineageTag: d4655fb1-fc81-4561-bd58-96dba46b8f7c
+		summarizeBy: none
+		sourceColumn: amount_effect
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column other_components
+		dataType: double
+		lineageTag: e5a28003-8478-4b8f-9d66-ce887aa1f8ab
+		summarizeBy: none
+		sourceColumn: other_components
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column top_reasons
+		dataType: string
+		lineageTag: 762a13c4-ca31-4c94-8fc4-ffaf15f74278
+		summarizeBy: none
+		sourceColumn: top_reasons
+
+		annotation SummarizationSetBy = Automatic
+
+	partition alert_queue_test = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "alert_queue_test.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"transaction_id", Int64.Type},
+				        {"arrival_order", Int64.Type},
+				        {"minutes_to_review_end_chosen_policy", type number},
+				        {"net_vs_typical", type number},
+				        {"strong_component_block", type number},
+				        {"amount_effect", type number},
+				        {"other_components", type number},
+				        {"top_reasons", type text}
+				    }, "en-US")
+				in
+				    Typed
+

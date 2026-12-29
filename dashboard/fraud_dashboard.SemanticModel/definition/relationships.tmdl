@@ -1,0 +1,48 @@
+relationship 3ee5bf1e-ff96-7f9d-3cb5-75f5ce93bd13
+	fromColumn: fact_transactions.elapsed_hour
+	toColumn: dim_hour.elapsed_hour
+
+relationship 9a40ae3f-9f89-53f0-58d8-c6476d00cb29
+	fromColumn: fact_transactions.amount_band_id
+	toColumn: dim_amount_band.amount_band_id
+
+relationship f1dd40f4-d69e-e88a-26b8-6c304a5011d4
+	fromColumn: fact_transactions.risk_band
+	toColumn: dim_risk_band.risk_band
+
+relationship 187bacda-5c7b-eb51-6fa3-f018559f1219
+	fromColumn: fact_transactions.time_split_part
+	toColumn: dim_part.time_split_part
+
+relationship f5011c37-7096-7c57-98f2-05b349ab76c4
+	fromColumn: alert_queue_test.transaction_id
+	toColumn: fact_transactions.transaction_id
+
+relationship 9e76bdd2-19d8-3459-a0ec-ba95d24ed3af
+	fromColumn: risk_exposure.part
+	toColumn: dim_part.time_split_part
+
+relationship 88a592a4-f9f3-11d8-4ed3-8dbe8b675dbb
+	fromColumn: risk_queue_replay.part
+	toColumn: dim_part.time_split_part
+
+relationship 28fa75d5-5c52-ab04-389a-f1425b164a2a
+	fromColumn: alert_rate_control.part
+	toColumn: dim_part.time_split_part
+
+relationship 5dc896ea-a471-1ef7-f49b-fa1a0a09a301
+	fromColumn: alert_rate_control.risk_band
+	toColumn: dim_risk_band.risk_band
+
+relationship 0faabfe1-78d5-3279-d69c-aad3dfdb3adb
+	fromColumn: alert_rate_control.elapsed_hour
+	toColumn: dim_hour.elapsed_hour
+
+relationship e83651ca-cba9-960a-094a-e9bb4d748097
+	fromColumn: model_metrics.op_code
+	toColumn: dim_operating_point.op_code
+
+relationship 5bc7ed82-1632-6d86-b1b0-f1422998e32a
+	fromColumn: confusion_matrix_test.op_code
+	toColumn: dim_operating_point.op_code
+

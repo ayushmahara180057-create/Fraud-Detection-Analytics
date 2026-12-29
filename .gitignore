@@ -36,6 +36,11 @@ models/*.joblib
 
 # ---- Large dashboard exports (re-created by the export script) ----
 dashboard/exports/*.csv
+# The Power BI file embeds the full dataset (and is ~8 MB); it stays local like the data itself.
+dashboard/*.pbix
+# Power BI project (.pbip): the model cache holds the same full dataset; .pbi settings are per user.
+dashboard/*.SemanticModel/.pbi/
+dashboard/*.Report/.pbi/
 
 # ---- OS / editor ----
 .DS_Store

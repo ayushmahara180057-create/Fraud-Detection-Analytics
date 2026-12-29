@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "bbe94ba4370a57e8bf46",
+  "displayName": "Transaction analysis",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "316a88fc4272f7bbdd2f",
+      "target": "598ac280f31826783435",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6cc3e941004c6e3674fa",
+      "target": "598ac280f31826783435",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a57520764a5530aa99ff",
+      "target": "598ac280f31826783435",
+      "type": "NoFilter"
+    }
+  ]
+}

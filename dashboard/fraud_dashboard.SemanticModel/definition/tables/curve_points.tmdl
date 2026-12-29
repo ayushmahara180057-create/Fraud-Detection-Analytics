@@ -1,0 +1,113 @@
+table curve_points
+	lineageTag: 1e86569a-8adc-4a2d-b6a5-97160cbb097d
+
+	/// y of a curve point (each x appears once per curve, so MAX never combines two points).
+	measure 'Curve Y' = MAX ( curve_points[y] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 10ddc894-044a-4e1a-855d-7bdb2abed2e3
+
+	column model_code
+		dataType: string
+		isHidden
+		lineageTag: 3387d7af-f49e-4b48-8a94-87997ed0e548
+		summarizeBy: none
+		sourceColumn: model_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column eval_code
+		dataType: string
+		isHidden
+		lineageTag: 03d9f07c-4db1-4012-9eff-2a4f97d260e8
+		summarizeBy: none
+		sourceColumn: eval_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column evaluation_set
+		dataType: string
+		lineageTag: 8051ed2f-5c80-482d-b451-d1e8c749cda8
+		summarizeBy: none
+		sourceColumn: evaluation_set
+		sortByColumn: eval_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column eval_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8ea5fcd1-7c3a-4909-947a-948af8e4ff59
+		summarizeBy: none
+		sourceColumn: eval_sort
+
+		annotation SummarizationSetBy = User
+
+	column curve_code
+		dataType: string
+		isHidden
+		lineageTag: 157c6c3a-8172-4d94-987e-972fc52d0437
+		summarizeBy: none
+		sourceColumn: curve_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column curve
+		dataType: string
+		lineageTag: 0526ddac-a28e-4d6f-9d36-db25684c9225
+		summarizeBy: none
+		sourceColumn: curve
+
+		annotation SummarizationSetBy = Automatic
+
+	column point_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: be4c52d1-0dd6-4bc3-b831-4d38ce51fd30
+		summarizeBy: none
+		sourceColumn: point_order
+
+		annotation SummarizationSetBy = User
+
+	column x
+		dataType: double
+		lineageTag: 62e42266-ac1a-493d-9af5-cdf3bc06ca64
+		summarizeBy: none
+		sourceColumn: x
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column y
+		dataType: double
+		lineageTag: 80abc52a-85af-44bd-b0af-647434d1d131
+		summarizeBy: none
+		sourceColumn: y
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition curve_points = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "curve_points.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"model_code", type text},
+				        {"eval_code", type text},
+				        {"evaluation_set", type text},
+				        {"eval_sort", Int64.Type},
+				        {"curve_code", type text},
+				        {"curve", type text},
+				        {"point_order", Int64.Type},
+				        {"x", type number},
+				        {"y", type number}
+				    }, "en-US")
+				in
+				    Typed
+

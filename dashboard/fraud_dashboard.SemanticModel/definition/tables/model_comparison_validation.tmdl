@@ -1,0 +1,238 @@
+table model_comparison_validation
+	lineageTag: 5fadfac6-31a7-4917-8efd-7abd38eb735e
+
+	/// Validation PR-AUC of one candidate (the comparison that chose the model).
+	measure 'Validation PR-AUC' = SELECTEDVALUE ( model_comparison_validation[pr_auc] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: c1dea645-0487-4550-a0e2-ba4b6dfbf6d7
+
+	/// 95% interval, lower end.
+	measure 'Validation PR-AUC Low' = SELECTEDVALUE ( model_comparison_validation[pr_auc_low] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 7bdc1798-01ac-4d3b-872c-38d5fa293a9a
+
+	/// 95% interval, upper end.
+	measure 'Validation PR-AUC High' = SELECTEDVALUE ( model_comparison_validation[pr_auc_high] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 17826e0e-212d-4635-ab37-97d5a92084a3
+
+	/// Colour rule for the comparison bars: the chosen model in the accent colour, every other candidate grey.
+	measure 'Chosen Bar Colour' = IF ( SELECTEDVALUE ( model_comparison_validation[is_chosen] ) = 1, "#00a888", "#7d8aa0" )
+		displayFolder: 4 Model performance
+		lineageTag: 460d10e6-529b-4644-8d7c-bf885fbe46a9
+
+	column model_code
+		dataType: string
+		isHidden
+		lineageTag: a8c1722b-d5b0-4e16-a884-f00eef2d1e47
+		summarizeBy: none
+		sourceColumn: model_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_label
+		dataType: string
+		lineageTag: ab338230-e51e-4742-ab32-01f51f08fce1
+		summarizeBy: none
+		sourceColumn: model_label
+		sortByColumn: rank_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_chosen
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9ec16e58-e520-4017-9015-d23d386a41c0
+		summarizeBy: none
+		sourceColumn: is_chosen
+
+		annotation SummarizationSetBy = User
+
+	column is_baseline
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dadac44f-bfb7-4e64-adc5-1191d8d960f0
+		summarizeBy: none
+		sourceColumn: is_baseline
+
+		annotation SummarizationSetBy = User
+
+	column family
+		dataType: string
+		lineageTag: 7317a353-b37b-44a0-88b4-ffc87763c469
+		summarizeBy: none
+		sourceColumn: family
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		lineageTag: 2267c289-adcc-4873-8718-11563a53f538
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column imbalance
+		dataType: string
+		lineageTag: 94bf40b0-9494-4d5b-8802-5a3e8a8ea4dd
+		summarizeBy: none
+		sourceColumn: imbalance
+
+		annotation SummarizationSetBy = Automatic
+
+	column pr_auc
+		dataType: double
+		lineageTag: e5b73edd-140a-4498-9e8c-975e282df259
+		summarizeBy: none
+		sourceColumn: pr_auc
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pr_auc_low
+		dataType: double
+		lineageTag: 6963743c-337b-4be7-adbb-b0c3b89908df
+		summarizeBy: none
+		sourceColumn: pr_auc_low
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pr_auc_high
+		dataType: double
+		lineageTag: 79d330f8-2ae6-43ec-8ea5-b829d6d08734
+		summarizeBy: none
+		sourceColumn: pr_auc_high
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column roc_auc
+		dataType: double
+		lineageTag: 8f2d0fb9-1c6b-433d-90c2-f8238b9aebf2
+		summarizeBy: none
+		sourceColumn: roc_auc
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column roc_auc_low
+		dataType: double
+		lineageTag: 4750b0b3-b59c-4bcc-abfc-fb9f3253ab2c
+		summarizeBy: none
+		sourceColumn: roc_auc_low
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column roc_auc_high
+		dataType: double
+		lineageTag: 7ee034db-0e3a-4400-8dc9-5345f2ac0be3
+		summarizeBy: none
+		sourceColumn: roc_auc_high
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recall
+		dataType: double
+		lineageTag: f9edfa0f-6fdb-4917-af4b-6f729da0aa27
+		summarizeBy: none
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recall_low
+		dataType: double
+		lineageTag: 8068b05d-7475-4c2e-bc59-a18c9e326c85
+		summarizeBy: none
+		sourceColumn: recall_low
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recall_high
+		dataType: double
+		lineageTag: 7fd2ed06-91c3-43c7-8f1b-24e2c27774b6
+		summarizeBy: none
+		sourceColumn: recall_high
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precision
+		dataType: double
+		lineageTag: a3c583d5-6965-4292-915f-374927e97343
+		summarizeBy: none
+		sourceColumn: precision
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column f1
+		dataType: double
+		lineageTag: 6a365209-1a08-4694-9709-832cdf2a591d
+		summarizeBy: none
+		sourceColumn: f1
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rank_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9e7045f1-ef8f-4210-bc9f-78db5b3e235e
+		summarizeBy: none
+		sourceColumn: rank_sort
+
+		annotation SummarizationSetBy = User
+
+	partition model_comparison_validation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "model_comparison_validation.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"model_code", type text},
+				        {"model_label", type text},
+				        {"is_chosen", Int64.Type},
+				        {"is_baseline", Int64.Type},
+				        {"family", type text},
+				        {"role", type text},
+				        {"imbalance", type text},
+				        {"pr_auc", type number},
+				        {"pr_auc_low", type number},
+				        {"pr_auc_high", type number},
+				        {"roc_auc", type number},
+				        {"roc_auc_low", type number},
+				        {"roc_auc_high", type number},
+				        {"recall", type number},
+				        {"recall_low", type number},
+				        {"recall_high", type number},
+				        {"precision", type number},
+				        {"f1", type number},
+				        {"rank_sort", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

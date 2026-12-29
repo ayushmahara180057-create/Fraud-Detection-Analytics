@@ -1,0 +1,352 @@
+table model_metrics
+	lineageTag: e52de2df-3052-4ca0-8603-869150b5d319
+
+	/// PR-AUC of the chosen model on the chronological test window (ranking metric - no threshold).
+	measure 'Test PR-AUC' =
+			CALCULATE (
+			    SELECTEDVALUE ( model_metrics[value] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "ranking",
+			    model_metrics[metric_code] = "pr_auc"
+			)
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 22a7f187-839e-4f03-9f93-4152bc00aa49
+
+	/// Lower end of the 95% burst-bootstrap interval.
+	measure 'Test PR-AUC Low' =
+			CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_low_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "ranking",
+			    model_metrics[metric_code] = "pr_auc"
+			)
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: cb977356-d6fc-4b5f-aa12-3706c38944fb
+
+	/// Upper end of the 95% burst-bootstrap interval.
+	measure 'Test PR-AUC High' =
+			CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_high_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "ranking",
+			    model_metrics[metric_code] = "pr_auc"
+			)
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 5a701007-eb6a-432a-9308-cd5e898d8a84
+
+	/// Card subtitle.
+	measure 'Test PR-AUC Interval Text' =
+			"95% interval " & FORMAT ( [Test PR-AUC Low], "0.000" ) & " to " & FORMAT ( [Test PR-AUC High], "0.000" )
+			    & " - approximate, rests on " & FORMAT ( COALESCE ( [Test Fraud Bursts], 0 ), "0" ) & " attack bursts. Ranking metric (no threshold)."
+		displayFolder: 4 Model performance
+		lineageTag: 60fb012d-61e2-4851-8b2b-931ce6e0e7eb
+
+	/// ROC-AUC of the chosen model on the chronological test window (ranking metric - no threshold).
+	measure 'Test ROC-AUC' =
+			CALCULATE (
+			    SELECTEDVALUE ( model_metrics[value] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "ranking",
+			    model_metrics[metric_code] = "roc_auc"
+			)
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: faa1ac36-ac68-47cc-8337-7839d01df03b
+
+	/// Lower end of the 95% burst-bootstrap interval.
+	measure 'Test ROC-AUC Low' =
+			CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_low_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "ranking",
+			    model_metrics[metric_code] = "roc_auc"
+			)
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 414d02d2-9543-4def-99e0-e009e591e620
+
+	/// Upper end of the 95% burst-bootstrap interval.
+	measure 'Test ROC-AUC High' =
+			CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_high_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "ranking",
+			    model_metrics[metric_code] = "roc_auc"
+			)
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: f00ab300-8179-476c-b70c-a6d844d1ff8d
+
+	/// Card subtitle.
+	measure 'Test ROC-AUC Interval Text' =
+			"95% interval " & FORMAT ( [Test ROC-AUC Low], "0.000" ) & " to " & FORMAT ( [Test ROC-AUC High], "0.000" )
+			    & " - approximate, rests on " & FORMAT ( COALESCE ( [Test Fraud Bursts], 0 ), "0" ) & " attack bursts. Ranking metric (no threshold)."
+		displayFolder: 4 Model performance
+		lineageTag: 48d5916d-cab8-40f9-b5e4-146ab220b220
+
+	/// Card subtitle (interval from the Phase 5 burst bootstrap).
+	measure 'Test Precision Interval Text' =
+			"95% interval " & FORMAT ( CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_low_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "budget_2",
+			    model_metrics[metric_code] = "precision"
+			), "0.000" ) & " to "
+			    & FORMAT ( CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_high_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "budget_2",
+			    model_metrics[metric_code] = "precision"
+			), "0.000" ) & " - approximate (attack bursts)"
+		displayFolder: 4 Model performance
+		lineageTag: 3d1db8a4-85e1-452b-8127-29ef962d1015
+
+	/// Card subtitle (interval from the Phase 5 burst bootstrap).
+	measure 'Test Recall Interval Text' =
+			"95% interval " & FORMAT ( CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_low_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "budget_2",
+			    model_metrics[metric_code] = "recall"
+			), "0.000" ) & " to "
+			    & FORMAT ( CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_high_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "budget_2",
+			    model_metrics[metric_code] = "recall"
+			), "0.000" ) & " - approximate (attack bursts)"
+		displayFolder: 4 Model performance
+		lineageTag: 02dd48bc-bc5a-4204-ad4e-87728bb281be
+
+	/// Card subtitle (interval from the Phase 5 burst bootstrap).
+	measure 'Test F1 Interval Text' =
+			"95% interval " & FORMAT ( CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_low_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "budget_2",
+			    model_metrics[metric_code] = "f1"
+			), "0.000" ) & " to "
+			    & FORMAT ( CALCULATE (
+			    SELECTEDVALUE ( model_metrics[ci_high_95] ),
+			    REMOVEFILTERS ( model_metrics ),
+			    REMOVEFILTERS ( dim_operating_point ),
+			    model_metrics[model_code] = "xgboost_time_v1",
+			    model_metrics[eval_code] = "test_time",
+			    model_metrics[op_code] = "budget_2",
+			    model_metrics[metric_code] = "f1"
+			), "0.000" ) & " - approximate (attack bursts)"
+		displayFolder: 4 Model performance
+		lineageTag: 7d194d53-7c04-4e42-b4e1-4e40f7197a6b
+
+	/// Value of one (model, evaluation set, operating point, metric) cell - BLANK if the cell is ambiguous.
+	measure 'Model Metric' = SELECTEDVALUE ( model_metrics[value] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 359710b5-2880-4dbb-a9e7-322c6772fdcd
+
+	/// 95% interval, lower end.
+	measure 'Model Metric Low' = SELECTEDVALUE ( model_metrics[ci_low_95] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 5221096c-498b-4cd1-bb50-3108932c5c2f
+
+	/// 95% interval, upper end.
+	measure 'Model Metric High' = SELECTEDVALUE ( model_metrics[ci_high_95] )
+		formatString: 0.000
+		displayFolder: 4 Model performance
+		lineageTag: 72668c06-6dab-4989-b59b-8519d64d86a8
+
+	/// Font colour rule: the random-split row (optimistic, different rows) in grey.
+	measure 'Metric Font Colour' = IF ( SELECTEDVALUE ( model_metrics[eval_code] ) = "test_random", "#7d8aa0", "#efefef" )
+		displayFolder: 4 Model performance
+		lineageTag: 84996db0-931b-4f11-9bba-9cd7ceacf238
+
+	column model_code
+		dataType: string
+		isHidden
+		lineageTag: 9a46e048-2540-4e13-998d-4e95f5e4410a
+		summarizeBy: none
+		sourceColumn: model_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_label
+		dataType: string
+		lineageTag: db78a214-39f5-4137-b89f-b680d449266b
+		summarizeBy: none
+		sourceColumn: model_label
+		sortByColumn: model_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column family
+		dataType: string
+		lineageTag: 24d68e27-ad22-405c-9ee1-53172e729724
+		summarizeBy: none
+		sourceColumn: family
+
+		annotation SummarizationSetBy = Automatic
+
+	column eval_code
+		dataType: string
+		isHidden
+		lineageTag: 54dd2623-14ff-481a-b600-31c2dad9f5ba
+		summarizeBy: none
+		sourceColumn: eval_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column evaluation_set
+		dataType: string
+		lineageTag: 252be7c8-4b21-4c97-a589-a68918e638fc
+		summarizeBy: none
+		sourceColumn: evaluation_set
+		sortByColumn: eval_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column eval_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6a9ffd93-3391-42f1-be6b-719e718ae399
+		summarizeBy: none
+		sourceColumn: eval_sort
+
+		annotation SummarizationSetBy = User
+
+	column op_code
+		dataType: string
+		isHidden
+		lineageTag: 531b6d2c-44c7-4701-bf53-2566d8d19261
+		summarizeBy: none
+		sourceColumn: op_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_code
+		dataType: string
+		isHidden
+		lineageTag: 98141e5f-4c57-4a54-9fe6-cf04ff431eec
+		summarizeBy: none
+		sourceColumn: metric_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric
+		dataType: string
+		lineageTag: 4199e448-8729-4749-8122-ad975eb3c636
+		summarizeBy: none
+		sourceColumn: metric
+		sortByColumn: metric_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3740b9b7-76dd-43f5-a592-86b491085764
+		summarizeBy: none
+		sourceColumn: metric_sort
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		formatString: 0.000
+		lineageTag: dcf5b262-f227-4828-802a-7fa0b2bcef25
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column ci_low_95
+		dataType: double
+		formatString: 0.000
+		lineageTag: 3a0c8534-0279-45ad-850e-13785f92489f
+		summarizeBy: none
+		sourceColumn: ci_low_95
+
+		annotation SummarizationSetBy = User
+
+	column ci_high_95
+		dataType: double
+		formatString: 0.000
+		lineageTag: c3102117-c585-40b9-b731-e725597eb3c3
+		summarizeBy: none
+		sourceColumn: ci_high_95
+
+		annotation SummarizationSetBy = User
+
+	column model_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7aac9a52-51b4-4ea3-887d-bd4943ecd0b7
+		summarizeBy: none
+		sourceColumn: model_sort
+
+		annotation SummarizationSetBy = User
+
+	partition model_metrics = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "model_metrics.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"model_code", type text},
+				        {"model_label", type text},
+				        {"family", type text},
+				        {"eval_code", type text},
+				        {"evaluation_set", type text},
+				        {"eval_sort", Int64.Type},
+				        {"op_code", type text},
+				        {"metric_code", type text},
+				        {"metric", type text},
+				        {"metric_sort", Int64.Type},
+				        {"value", type number},
+				        {"ci_low_95", type number},
+				        {"ci_high_95", type number},
+				        {"model_sort", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

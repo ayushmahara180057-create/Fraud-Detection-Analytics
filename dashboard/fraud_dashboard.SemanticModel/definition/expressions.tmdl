@@ -1,0 +1,9 @@
+expression ExportFolder =
+		let
+		    Source = "C:\Users\ayush\OneDrive\Documents\fraud detection & financial risk analytics\Fraud-Detection-Analytics\dashboard\exports\" meta [IsParameterQuery = true, IsParameterQueryRequired = false, Type = type text]
+		in
+		    Source
+	lineageTag: 2bb5f4a3-8ba8-4f7b-805b-270a513726d7
+
+	annotation PBI_ResultType = Text
+

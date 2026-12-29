@@ -1,0 +1,76 @@
+table dim_part
+	lineageTag: 09ae0cea-b844-4616-b832-3e59aea463e8
+
+	column time_split_part
+		dataType: string
+		lineageTag: 3c44bff0-ed11-491e-9554-e3aac2be368d
+		summarizeBy: none
+		sourceColumn: time_split_part
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e516c14-1706-4a0b-a34f-fa4eb135b786
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column is_scored
+		dataType: int64
+		formatString: 0
+		lineageTag: 51d6ab54-f9e8-48fc-a0c9-0957c5ccc55e
+		summarizeBy: none
+		sourceColumn: is_scored
+
+		annotation SummarizationSetBy = User
+
+	column role
+		dataType: string
+		lineageTag: b95ae895-b629-46d5-8e55-6974f3a1fc64
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_elapsed_hour
+		dataType: double
+		lineageTag: 34615489-9a17-47f7-a79a-53bd9bd4cbae
+		summarizeBy: none
+		sourceColumn: first_elapsed_hour
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_elapsed_hour
+		dataType: double
+		lineageTag: 8cf28457-5ea1-4006-bb49-ad67a7c8cd4a
+		summarizeBy: none
+		sourceColumn: last_elapsed_hour
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_part = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "dim_part.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"time_split_part", type text},
+				        {"sort_order", Int64.Type},
+				        {"is_scored", Int64.Type},
+				        {"role", type text},
+				        {"first_elapsed_hour", type number},
+				        {"last_elapsed_hour", type number}
+				    }, "en-US")
+				in
+				    Typed
+

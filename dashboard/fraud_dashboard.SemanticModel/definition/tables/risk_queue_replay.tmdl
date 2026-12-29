@@ -1,0 +1,188 @@
+table risk_queue_replay
+	lineageTag: fd350642-0c41-463c-bc45-8394b384f454
+
+	/// Fraud reviews finished within 30 minutes of the alert in the time-ordered queue replay (one capacity, one policy).
+	measure 'Queue Frauds Reviewed in 30 min' = SELECTEDVALUE ( risk_queue_replay[frauds_reviewed_within_30_min] )
+		formatString: #,0
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 61c527a7-3b25-42dd-826a-767a5117fdd7
+
+	/// Subtitle of the queue chart, so a count is never read without its denominator.
+	measure 'Queue Denominator Text' =
+			IF (
+			    ISBLANK ( [Test Actual Frauds] ),
+			    BLANK (),
+			    "Out of " & FORMAT ( COALESCE ( [Test Alerts Labelled Fraud], 0 ), "#,0" ) & " alerted labelled frauds ("
+			        & FORMAT ( [Test Actual Frauds], "#,0" ) & " in the test window; the "
+			        & FORMAT ( [Test Actual Frauds] - COALESCE ( [Test Alerts Labelled Fraud], 0 ), "#,0" ) & " not alerted never reach the queue)"
+			)
+		displayFolder: 5 Risk operations look-ups
+		lineageTag: 08dd199e-8ede-4665-ba2a-e5421404bc3e
+
+	column part
+		dataType: string
+		isHidden
+		lineageTag: a8d4e09f-4fe2-45b3-890a-98992764c62e
+		summarizeBy: none
+		sourceColumn: part
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_per_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: e9266e72-0eeb-4f3a-9213-29e36105f76f
+		summarizeBy: none
+		sourceColumn: capacity_per_hour
+
+		annotation SummarizationSetBy = User
+
+	column policy_code
+		dataType: string
+		isHidden
+		lineageTag: d7c7743f-1c81-4d9b-9503-f88ee47e742b
+		summarizeBy: none
+		sourceColumn: policy_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column policy
+		dataType: string
+		lineageTag: 5e0437ef-8aec-47c8-9244-fe7f3ae44b31
+		summarizeBy: none
+		sourceColumn: policy
+		sortByColumn: policy_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column policy_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7b079414-6821-4ff6-a17c-20440dd17874
+		summarizeBy: none
+		sourceColumn: policy_sort
+
+		annotation SummarizationSetBy = User
+
+	column is_chosen_policy
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e93fb09f-d228-470f-92e5-555b4d70508f
+		summarizeBy: none
+		sourceColumn: is_chosen_policy
+
+		annotation SummarizationSetBy = User
+
+	column is_primary_capacity
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5049d980-801d-427d-8a6b-f5a92e457d62
+		summarizeBy: none
+		sourceColumn: is_primary_capacity
+
+		annotation SummarizationSetBy = User
+
+	column frauds_reviewed_within_30_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 4838c81b-6749-491f-9b3b-f63314fcb5e8
+		summarizeBy: none
+		sourceColumn: frauds_reviewed_within_30_min
+
+		annotation SummarizationSetBy = User
+
+	column frauds_reviewed_within_60_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 04c55ea1-3758-4438-832e-f6db16993733
+		summarizeBy: none
+		sourceColumn: frauds_reviewed_within_60_min
+
+		annotation SummarizationSetBy = User
+
+	column bursts_reached_within_30_min
+		dataType: int64
+		formatString: 0
+		lineageTag: ad217f90-d410-4073-849a-c50d35550cec
+		summarizeBy: none
+		sourceColumn: bursts_reached_within_30_min
+
+		annotation SummarizationSetBy = User
+
+	column median_minutes_to_review_end
+		dataType: double
+		lineageTag: 4a83eb5a-4150-4f4a-b3af-6cdcb72e18dd
+		summarizeBy: none
+		sourceColumn: median_minutes_to_review_end
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p95_minutes_to_review_end
+		dataType: double
+		lineageTag: 1c3cb2c8-293d-45f1-9416-655a1d6810f1
+		summarizeBy: none
+		sourceColumn: p95_minutes_to_review_end
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longest_wait_minutes
+		dataType: double
+		lineageTag: fd4dd893-f694-487d-bf67-3a88ddc2c3bd
+		summarizeBy: none
+		sourceColumn: longest_wait_minutes
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column largest_backlog
+		dataType: int64
+		formatString: 0
+		lineageTag: e975cd37-a8cb-4bd7-91ad-f6fbbf8fc2d2
+		summarizeBy: none
+		sourceColumn: largest_backlog
+
+		annotation SummarizationSetBy = User
+
+	column carried_over_at_window_start
+		dataType: int64
+		formatString: 0
+		lineageTag: f949b624-8be4-4c75-a918-a3529032079b
+		summarizeBy: none
+		sourceColumn: carried_over_at_window_start
+
+		annotation SummarizationSetBy = User
+
+	partition risk_queue_replay = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ExportFolder & "risk_queue_replay.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"part", type text},
+				        {"capacity_per_hour", Int64.Type},
+				        {"policy_code", type text},
+				        {"policy", type text},
+				        {"policy_sort", Int64.Type},
+				        {"is_chosen_policy", Int64.Type},
+				        {"is_primary_capacity", Int64.Type},
+				        {"frauds_reviewed_within_30_min", Int64.Type},
+				        {"frauds_reviewed_within_60_min", Int64.Type},
+				        {"bursts_reached_within_30_min", Int64.Type},
+				        {"median_minutes_to_review_end", type number},
+				        {"p95_minutes_to_review_end", type number},
+				        {"longest_wait_minutes", type number},
+				        {"largest_backlog", Int64.Type},
+				        {"carried_over_at_window_start", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
