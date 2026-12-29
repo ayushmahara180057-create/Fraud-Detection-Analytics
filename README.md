@@ -8,7 +8,7 @@
 ![Power BI](https://img.shields.io/badge/Power%20BI-5--page%20dashboard-F2C811?logo=powerbi&logoColor=black)
 ![Jupyter](https://img.shields.io/badge/Jupyter-6%20notebooks-F37626?logo=jupyter&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-web%20app-FF4B4B?logo=streamlit&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-395%20passed%20%28local%29-2E7D32)
+![Tests](https://img.shields.io/badge/tests-400%20passed%20%28local%29-2E7D32)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 An end-to-end analytics project on 284,807 real card transactions. It contains:
@@ -20,7 +20,7 @@ An end-to-end analytics project on 284,807 real card transactions. It contains:
 - a five-page Power BI dashboard;
 - a Streamlit web app that shows the results and scores new transactions with the saved model.
 
-Everything is rebuilt from one dataset file by a few commands and checked by 395 tests.
+Everything is rebuilt from one dataset file by a few commands and checked by 400 tests.
 
 > **Headline result** (chronological test window, scored once): sending the top 2 of every 1,000 transactions to manual
 > review caught **58 of 74 labelled frauds** (78%, 95% interval 69–85%). **50 genuine payments** were sent to review
@@ -97,7 +97,7 @@ The questions this project answers:
 | Dashboard | Power BI Desktop: Power Query (M), DAX, Power BI project format (`.pbip`) | Five report pages, 80 measures |
 | Web app | Streamlit (optional extra) | Six pages: results, an alert-budget explorer, scoring an uploaded CSV |
 | Notebooks | Jupyter | Six walkthrough notebooks, from first look to risk analysis |
-| Quality | pytest, pytest-cov, ruff | 395 tests, 82% line coverage of `src/` and `scripts/`, lint |
+| Quality | pytest, pytest-cov, ruff | 400 tests, 82% line coverage of `src/` and `scripts/`, lint |
 | Version control | Git, GitHub | One commit per phase |
 
 ## Dataset
@@ -179,10 +179,11 @@ Fraud-Detection-Analytics/
 ├── models/               # fraud_model.pkl (not in git) + fraud_model_metadata.json
 ├── reports/              # generated reports (.md / .json) and figures/
 ├── dashboard/            # Power BI project (.pbip), build guide, DAX, check tables, screenshots/
+├── docs/                 # interview_preparation.md: the Phase 10 interview guide
 ├── app/                  # Streamlit web app: streamlit_app.py, views/ (6 pages), screenshots/,
 │                         #   .streamlit/config.toml (only this computer can open it)
 ├── scripts/              # dataset download, environment check, PostgreSQL setup, powerbi/ tools
-├── tests/                # 395 unit tests
+├── tests/                # 400 tests
 ├── requirements.txt      # minimum versions        requirements-lock.txt: exact tested versions
 └── requirements-dev.txt  # test tools only (coverage, lint, schema check)
 ```
@@ -286,7 +287,7 @@ Run these from the project folder with the environment active. The times are fro
 | 5 Model | `python -m src.fraud_detection` | `models/fraud_model.pkl`, predictions, [model report](reports/model_performance.md) | 13–17 min |
 | 6 Risk | `python -m src.risk_analysis` then `python -m src.database all` | [risk analysis](reports/risk_analysis.md), [business insights](reports/business_insights.md), predictions and cut-offs loaded into SQL, all 29 queries | 1.5 min |
 | 7 Dashboard | `python -m src.dashboard_export` | 16 CSV tables for Power BI, build guide, DAX, theme | 20 s |
-| 8 Tests | `python -m pytest -q` | 395 tests | 6 min |
+| 8 Tests | `python -m pytest -q` | 400 tests | 6–8 min |
 
 `python -m src.model_report` rebuilds the Phase 5 report and charts in seconds from the saved scores.
 
@@ -611,9 +612,11 @@ and limits for every point.
 
 ## Testing and quality
 
-- **Tests:** 395 tests pass. Line coverage is 82% for `src/` and `scripts/`, and 92% for the web app in `app/`.
+- **Tests:** 400 tests pass. Line coverage is 82% for `src/` and `scripts/`, and 92% for the web app in `app/`.
   - 27 of them guard against data leakage.
   - Every SQL query is compared with an independent pandas result.
+  - 5 check the [interview guide](docs/interview_preparation.md): its numbers to learn match the saved results, and
+    every file, module and query it points to exists.
   - The dashboard's pandas twins are tested here. The DAX measures themselves were compared with them in Power BI's
     engine by `scripts/powerbi/check_measures.py`, which needs Power BI Desktop and runs outside pytest: 5,888 of 5,888
     comparisons match.
@@ -675,9 +678,9 @@ python -m pytest --cov=src --cov=scripts                 # coverage
 | 5 | Machine-learning fraud detection | ✅ Done |
 | 6 | Financial risk analysis | ✅ Done |
 | 7 | Power BI dashboard | ✅ Built in Power BI Desktop as a Power BI project; CHECK table 76/76 observed in the built report; page images exported from Power BI |
-| 8 | Testing & debugging | ✅ Done: 395 tests (82% coverage), fresh-clone reproducibility, two review rounds; see the [testing report](reports/testing_report.md) |
+| 8 | Testing & debugging | ✅ Done: 400 tests (82% coverage), fresh-clone reproducibility, two review rounds; see the [testing report](reports/testing_report.md) |
 | 9 | GitHub documentation | ✅ This README and the MIT licence; plus an optional Streamlit [web app](#web-app) |
-| 10 | Interview preparation | ⬜ |
+| 10 | Interview preparation | ✅ [Interview guide](docs/interview_preparation.md): a 60-second introduction, a 3-minute technical explanation, the architecture, 115 questions with answers (30 technical, 20 SQL, 20 Python/Pandas, 15 ML, 15 business, 15 difficult) and how to state impact without exaggerating |
 
 **Reports:**
 
@@ -688,6 +691,7 @@ python -m pytest --cov=src --cov=scripts                 # coverage
 - Phase 6: [risk analysis](reports/risk_analysis.md) and [business insights](reports/business_insights.md)
 - Phase 7: [dashboard guide](dashboard/powerbi_dashboard_guide.md)
 - Phase 8: [testing](reports/testing_report.md)
+- Phase 10: [interview preparation](docs/interview_preparation.md)
 
 ## Author and licence
 

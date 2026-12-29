@@ -469,3 +469,39 @@ python scripts/powerbi/validate_report_pages.py                     # report fil
 python scripts/powerbi/check_report.py                              # needs Power BI Desktop open with the project
 python scripts/powerbi/check_measures.py                            # needs Power BI Desktop open with the project
 ```
+
+## 16. Addendum: the interview guide (Phase 10, 2026-12-29)
+
+Phase 10 added the interview guide, `docs/interview_preparation.md` (brief section 14), and 5 tests for it in
+`tests/test_interview_guide.py`.
+
+**How the guide was checked:**
+
+- AI agents drafted its seven parts from a fact sheet that was extracted from the reports.
+- A separate agent fact-checked each part against the primary files: numbers, file, function and query names, quoted
+  code and SQL, and the rules that keep labels, alerts and scores apart.
+- A final agent read all parts together. It replaced 15 duplicate questions and made 6 numbers agree across parts.
+- A last review reworded first-person answers that claimed hands-on work not done personally. For example, the Power
+  BI measures and page layouts were added by scripts, not by hand.
+- 55 numbers sampled across the parts were all found in the generated reports.
+
+**The 5 tests check that:**
+
+- the guide has the ten parts of the brief, in order;
+- the question parts hold 30, 20, 20, 15, 15 and 15 questions:
+  - their ids run in order;
+  - each has an answer and a "Where in the project" line;
+  - no question is asked twice;
+- the "Numbers to know by heart" table equals values rebuilt from `reports/*.json`;
+- the introduction's headline counts match the saved results;
+- every file, `src` module and SQL query name the guide mentions exists.
+
+The tests read only files that are in git, so they also run in a fresh clone. They were run against 17 deliberately
+broken copies of the guide. Two errors were missed at first and the checks were fixed: a wrong count hidden by a
+repeated correct one, and a misspelt query name that matched as a prefix. Now all 17 are caught.
+
+**Result of the full suite:** 400 passed in 454.82 s. Line coverage is unchanged: 82% for `src/` and `scripts/` (6,081
+statements) and 92% for `app/` (299 statements). `ruff check --select F,E9` passes.
+
+**Not checked automatically:** the numbers inside the 115 answers. Only the table and the introduction's headline are
+tested. The answers were checked by the review agents and by the spot check above.
