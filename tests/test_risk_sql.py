@@ -278,22 +278,30 @@ def test_reload_keeps_predictions_when_the_files_are_given(fresh):
 
 # ---------------------------------------------------------------- the real database (skipped until loaded)
 def _real_engine():
+    return database.get_engine(database.URL.create("sqlite", database=database.SQLITE_PATH.as_posix()))
+
+
+def _real_database_ready() -> bool:
     if not database.SQLITE_PATH.exists() or database.read_prediction_files() is None:
-        return None
-    engine = database.get_engine(database.URL.create("sqlite", database=database.SQLITE_PATH.as_posix()))
-    with engine.connect() as conn:
-        if not database.inspect(conn).has_table("risk_thresholds") or database.stored_predictions(conn) == 0:
-            return None
-    return engine
+        return False
+    engine = _real_engine()
+    try:                                    # always close the connection (an open one is a ResourceWarning)
+        with engine.connect() as conn:
+            return database.inspect(conn).has_table("risk_thresholds") and database.stored_predictions(conn) > 0
+    finally:
+        engine.dispose()
 
 
-@pytest.mark.skipif(_real_engine() is None, reason="run python -m src.risk_analysis and python -m src.database all first")
+@pytest.mark.skipif(not _real_database_ready(), reason="run python -m src.risk_analysis and python -m src.database all first")
 def test_real_database_bands_match_python_row_by_row():
     engine = _real_engine()
-    pred, thr = database.read_prediction_files()
-    database.reconcile_predictions(engine, pred, thr)
-    view = database.run_query(engine, "SELECT transaction_id, risk_score, risk_band FROM v_risk_scored "
-                                      "WHERE split_column = 'split_time' ORDER BY transaction_id")
+    try:
+        pred, thr = database.read_prediction_files()
+        database.reconcile_predictions(engine, pred, thr)
+        view = database.run_query(engine, "SELECT transaction_id, risk_score, risk_band FROM v_risk_scored "
+                                          "WHERE split_column = 'split_time' ORDER BY transaction_id")
+    finally:
+        engine.dispose()
     bands = thr[(thr["split_column"] == "split_time") & (thr["kind"] == "band")]
     high, medium = bands["cut_off"].max(), bands["cut_off"].min()
     assert len(view) == int((pred["split_column"] == "split_time").sum())

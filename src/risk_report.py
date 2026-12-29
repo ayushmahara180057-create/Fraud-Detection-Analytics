@@ -17,7 +17,7 @@ import numpy as np
 from matplotlib.ticker import PercentFormatter
 
 from src import config
-from src.plot_style import AXIS, INK, INK_SECONDARY, apply_style, save_figure
+from src.plot_style import INK, INK_SECONDARY, apply_style, save_figure
 
 GREY = "#9c9c9c"
 BAND_SHADES = {"High": INK, "Medium": "#666666", "Low": "#c2c2c2"}       # one ordered (sequential) ramp, dark = riskier
@@ -125,9 +125,8 @@ def build_risk_report(results: dict, artifacts: dict | None = None) -> str:
     c = results["config"]
     high, med = c["high_per_1000"], c["medium_per_1000"]
     primary_budget = float(high)
-    th_v, th_t = _band(results, "validation", "High"), _band(results, "test", "High")
+    th_t = _band(results, "test", "High")
     sc_t = _scenario(results, "test", primary_budget)
-    sc_v = _scenario(results, "validation", primary_budget)
     q = results["queue"]
     chosen, cap = q["chosen_policy"], q["primary_capacity"]
     qt, qf = _queue(results, "test", cap, chosen), _queue(results, "test", cap, c["default_policy"])
@@ -190,7 +189,7 @@ def build_risk_report(results: dict, artifacts: dict | None = None) -> str:
       "the data has no card or customer identifiers.\n")
 
     w("## 3. Risk threshold configuration\n")
-    rows = [["High", f"top {high:g} per 1,000", _num(c["high_cut_off"], ".6f"), f"score ≥ cut-off", "manual review (alert)"],
+    rows = [["High", f"top {high:g} per 1,000", _num(c["high_cut_off"], ".6f"), "score ≥ cut-off", "manual review (alert)"],
             ["Medium", f"next {med - high:g} per 1,000", _num(c["medium_cut_off"], ".6f"), "between the two cut-offs", "watch list (an assumed action, see section 5)"],
             ["Low", "the rest", "-", "below the Medium cut-off", "no action"]]
     w(_table(rows, ["Band", "Budget (on validation)", "Score cut-off", "Rule", "Action"]))
@@ -556,7 +555,7 @@ def plot_bands(results):
     high = next(b for b in bands if b["band"] == "High")
     fraud_share = high["share_of_part_frauds"] or 0
     _title(fig, ax, f"{100 * high['share_of_rows']:.1f}% of transactions (High band) hold {100 * fraud_share:.0f}% of labelled frauds",
-           f"Test window (reported once); dark = High, grey = Medium, light = Low."
+           "Test window (reported once); dark = High, grey = Medium, light = Low."
            + (f" Too narrow to label - {small}" if small else ""))
     return fig
 

@@ -28,7 +28,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -40,7 +39,7 @@ from scipy import stats
 from src import config
 from src import model_evaluation as me
 from src.data_loader import load_processed_data
-from src.fraud_detection import (MODEL_PATH, PREDICTIONS_PATH, RESULTS_PATH as MODEL_RESULTS_PATH, file_md5, load_model,
+from src.fraud_detection import (PREDICTIONS_PATH, RESULTS_PATH as MODEL_RESULTS_PATH, load_model,
                                  risk_scores)
 from src.feature_engineering import feature_frame
 

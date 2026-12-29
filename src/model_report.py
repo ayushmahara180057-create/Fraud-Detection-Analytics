@@ -200,7 +200,6 @@ def build_report(results: dict) -> str:
     rnd = results[SECONDARY]
     r_test = rnd["like_for_like"]["test"]
     r_op = r_test["operating_points"][key]
-    chosen_row = next(r for r in t["validation_table"] if r["name"] == sel["chosen_config"])
     out: list[str] = []
     w = out.append
 
@@ -250,8 +249,8 @@ def build_report(results: dict) -> str:
       "points, so every interval below resamples whole bursts and states how many bursts it rests on.\n")
 
     w("## 3. Rules fixed before any result was computed\n")
-    w(f"1. Fitted parameters from TRAIN rows; model choice and thresholds from VALIDATION rows; TEST scored once.")
-    w(f"2. Main estimate = chronological split (`time_split`). The random split is run afterwards with the frozen choice.")
+    w("1. Fitted parameters from TRAIN rows; model choice and thresholds from VALIDATION rows; TEST scored once.")
+    w("2. Main estimate = chronological split (`time_split`). The random split is run afterwards with the frozen choice.")
     w(f"3. Main operating point = an alert budget of {budget} per 1,000 transactions (also reported: "
       f"{', '.join(str(b) for b in p['alert_budgets_per_1000'] if b != budget)} per 1,000 and the best-F1 point). "
       "The budget is an assumption about review capacity; for comparison, the training rows had "
@@ -690,7 +689,7 @@ def plot_threshold_tradeoff(results: dict, artifacts: dict) -> plt.Figure:
     ax.set_xlabel("Alerts per 1,000 transactions (log scale) - the review workload")
     ax.set_ylabel("Share")
     _title(fig, ax, "More alerts catch more fraud, but a growing share of them are false",
-           f"Chosen model on chronological validation (selection set); solid = recall, dashed = precision")
+           "Chosen model on chronological validation (selection set); solid = recall, dashed = precision")
     return fig
 
 

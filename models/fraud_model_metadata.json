@@ -74,7 +74,7 @@
   },
   "protocol_fingerprint": "2e632c3c7972",
   "data_md5": "fc33fb758a83f1fc5964feb4fbfc95bf",
-  "created_utc": "2026-12-28T08:11:28+00:00",
+  "created_utc": "2026-12-29T12:00:06+00:00",
   "notes": "risk_score is a ranking score (not calibrated as a probability); predicted_fraud = alert for manual review",
   "validation": {
     "pr_auc": 0.7928973573457354,

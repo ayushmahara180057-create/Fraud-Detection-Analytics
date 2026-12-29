@@ -11,10 +11,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import config
 from src import fraud_detection as fd
 from src import risk_analysis as ra
-from src import risk_report
 from tests.test_fraud_detection import fast_candidates, model_data
 
 V = [f"V{i}" for i in range(1, 29)]

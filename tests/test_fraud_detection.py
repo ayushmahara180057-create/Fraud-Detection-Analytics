@@ -7,7 +7,6 @@ chosen model, its thresholds and every validation number stay exactly the same.
 Tests at the bottom check the real saved model and its outputs (skipped until it has been trained).
 """
 import json
-import warnings
 
 import joblib
 import numpy as np
@@ -16,7 +15,6 @@ import pytest
 from imblearn.over_sampling import SMOTE
 from sklearn.metrics import average_precision_score
 
-from src import config
 from src import fraud_detection as fd
 from src import model_report
 from src.data_loader import V_COLUMNS
@@ -363,8 +361,9 @@ def test_prediction_function_ignores_the_label_and_validates_input(outputs, data
     assert fd.predict_transactions(rows, bundle, threshold=0.0)["predicted_fraud"].all()
     with pytest.raises(KeyError, match="V7"):
         fd.predict_transactions(rows.drop(columns="V7"), bundle)
-    with pytest.raises(ValueError, match="missing or infinite"):
-        fd.predict_transactions(rows.assign(V3=np.nan), bundle)
+    for bad in (np.nan, np.inf, -np.inf):
+        with pytest.raises(ValueError, match="missing or infinite"):
+            fd.predict_transactions(rows.assign(V3=bad), bundle)
     with pytest.raises(ValueError, match="negative"):
         fd.predict_transactions(rows.assign(Amount=-1.0), bundle)
     with pytest.raises(TypeError):

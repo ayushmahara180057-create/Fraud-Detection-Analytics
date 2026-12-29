@@ -48,3 +48,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# ---- Local caches (downloaded schemas etc.) ----
+.cache/

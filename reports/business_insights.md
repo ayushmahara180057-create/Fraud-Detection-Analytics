@@ -1,6 +1,6 @@
 # Business insights
 
-Generated on 2026-12-28 from `reports/eda_summary.json` (Phase 3), `reports/model_results.json` (Phase 5) and `reports/risk_results.json` (Phase 6). Each answer gives its evidence, where the number comes from, and what it cannot show. Validation numbers were used to CHOOSE; test numbers only report what happened afterwards.
+Generated on 2026-12-29 from `reports/eda_summary.json` (Phase 3), `reports/model_results.json` (Phase 5) and `reports/risk_results.json` (Phase 6). Each answer gives its evidence, where the number comes from, and what it cannot show. Validation numbers were used to CHOOSE; test numbers only report what happened afterwards.
 
 ## 1. Which transaction patterns need extra monitoring?
 
