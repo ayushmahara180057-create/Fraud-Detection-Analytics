@@ -2,9 +2,11 @@
 Database layer: create the schema, load the processed data, run the SQL analyses.
 
     python -m src.database load      # create tables + load data/processed/transactions_clean.csv
+                                     # (+ model predictions and risk cut-offs when Phases 5 and 6 have written them)
     python -m src.database run       # reconcile, then run every query in sql/*.sql -> reports/sql_results.md
+                                     # (risk queries run only when reconciled predictions are stored)
     python -m src.database all       # both
-    (add --force to 'load'/'all' to reload even if model predictions are stored - they would be deleted)
+    (add --force to 'load'/'all' to reload even if stored model predictions cannot be restored - they would be deleted)
 
 Which database?
     * If FRAUD_DB_URL is set (environment variable or the git-ignored .env file), that one -
@@ -49,6 +51,12 @@ from src.data_loader import V_COLUMNS, load_processed_data
 SQL_DIR = config.SQL_DIR
 SCHEMA_PATH = SQL_DIR / "schema.sql"
 QUERY_FILES = (SQL_DIR / "fraud_analysis.sql", SQL_DIR / "business_queries.sql")
+RISK_QUERY_FILES = (SQL_DIR / "risk_queries.sql",)          # run only when predictions + cut-offs are stored
+PREDICTIONS_CSV = config.PROCESSED_DIR / "model_predictions.csv"   # written by python -m src.fraud_detection
+THRESHOLDS_CSV = config.PROCESSED_DIR / "risk_thresholds.csv"      # written by python -m src.risk_analysis
+PREDICTION_COLUMNS = ["model_name", "split_column", "transaction_id", "risk_score", "decision_threshold", "predicted_fraud"]
+THRESHOLD_COLUMNS = ["model_name", "split_column", "kind", "budget_per_1000", "cut_off", "chosen_on",
+                     "validation_rows", "validation_alerts"]
 SQLITE_PATH = config.PROCESSED_DIR / "fraud_analytics.db"
 ENV_PATH = config.PROJECT_ROOT / ".env"
 RESULTS_DIR = config.REPORTS_DIR / "sql_results"
@@ -274,24 +282,155 @@ def stored_predictions(conn: Connection) -> int:
     return int(conn.execute(text("SELECT COUNT(*) FROM model_predictions")).scalar_one())
 
 
-def load_dataframe(engine: Engine, df: pd.DataFrame, force: bool = False) -> dict:
+def load_dataframe(engine: Engine, df: pd.DataFrame, force: bool = False,
+                   predictions: tuple[pd.DataFrame, pd.DataFrame] | None = None) -> dict:
     """Recreate the schema, load every table and reconcile - all in ONE transaction.
 
     If loading or reconciliation fails, everything is rolled back and the previous data stays.
-    Reloading deletes model_predictions (its rows reference transactions), so it is refused
-    when predictions are stored, unless force=True.
+    Reloading recreates model_predictions (its rows reference transactions). When ``predictions``
+    (predictions, thresholds) are given they are loaded again in the same transaction, so nothing is lost;
+    otherwise a reload is refused while predictions are stored, unless force=True.
     """
     frames = table_frames(df)
     with engine.begin() as conn:
         n_predictions = stored_predictions(conn)
-        if n_predictions and not force:
+        if n_predictions and not force and predictions is None:
             raise PredictionsWouldBeLost(
                 f"model_predictions holds {n_predictions:,} rows that a reload would delete. "
                 "Re-run with --force (python -m src.database load --force) if that is intended.")
         create_schema(conn)
         for table in ("dim_hour", "dim_amount_band", "transactions", "transaction_features"):
             insert_frame(conn, table, frames[table])
-        return reconcile(conn, df)        # raises -> the with-block rolls everything back
+        check = reconcile(conn, df)       # raises -> the with-block rolls everything back
+        if predictions is not None:
+            check["predictions"] = _load_predictions(conn, *predictions)
+        return check
+
+
+# ---------------------------------------------------------------------------
+# Model predictions and risk cut-offs (Phases 5-6)
+# ---------------------------------------------------------------------------
+class PredictionsMismatch(RuntimeError):
+    """The stored predictions or cut-offs do not match the files they were loaded from."""
+
+
+def read_prediction_files(predictions_path: Path | None = None, thresholds_path: Path | None = None):
+    """(predictions, thresholds) from the CSV files written by Phases 5 and 6, or None if either is missing."""
+    p = Path(predictions_path or PREDICTIONS_CSV)
+    t = Path(thresholds_path or THRESHOLDS_CSV)
+    if not (p.exists() and t.exists()):
+        return None
+    return pd.read_csv(p), pd.read_csv(t)
+
+
+def _prediction_frames(predictions: pd.DataFrame, thresholds: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    missing = [c for c in PREDICTION_COLUMNS + ["part"] if c not in predictions.columns]
+    missing += [c for c in THRESHOLD_COLUMNS if c not in thresholds.columns]
+    if missing:
+        raise PredictionsMismatch(f"Prediction or threshold file is missing columns: {missing}")
+    models = predictions.groupby("split_column")["model_name"].nunique()
+    if (models > 1).any():
+        raise PredictionsMismatch("More than one model per split column - queries could not tell them apart.")
+    bands = thresholds[thresholds["kind"] == "band"].groupby(["model_name", "split_column"]).size()
+    keys = set(map(tuple, predictions[["model_name", "split_column"]].drop_duplicates().to_numpy()))
+    if set(bands.index) != keys or (bands != 2).any():
+        raise PredictionsMismatch("Every (model, split) with predictions needs exactly two band cut-offs, and no others.")
+    if not predictions["part"].isin(["validation", "test"]).all():
+        raise PredictionsMismatch("Only out-of-sample rows (validation / test) may be stored.")
+    _check_cut_offs_match_scores(predictions, thresholds)
+    pred = predictions[PREDICTION_COLUMNS].astype({"transaction_id": "int64", "predicted_fraud": "int64"})
+    return pred.reset_index(drop=True), thresholds[THRESHOLD_COLUMNS].reset_index(drop=True)
+
+
+def _check_cut_offs_match_scores(predictions: pd.DataFrame, thresholds: pd.DataFrame) -> None:
+    """Refuse cut-offs that do not belong to these scores (e.g. a threshold file left over from an earlier model run).
+
+    For every (model, split): the predictions use ONE decision threshold, it equals the High band cut-off, and
+    predicted_fraud is exactly score >= that threshold; every cut-off row's validation_rows / validation_alerts are
+    re-counted from the validation scores in the prediction file."""
+    problems = []
+    for (model_name, split_column), rows in predictions.groupby(["model_name", "split_column"]):
+        thr = thresholds[(thresholds["model_name"] == model_name) & (thresholds["split_column"] == split_column)]
+        decision = rows["decision_threshold"].unique()
+        high_cut = thr.loc[thr["kind"] == "band", "cut_off"].max()
+        if len(decision) != 1:
+            problems.append(f"{model_name}: {len(decision)} different decision thresholds")
+        elif float(decision[0]) != float(high_cut):
+            problems.append(f"{model_name}: High band cut-off {float(high_cut)!r} is not the model's decision threshold "
+                            f"{float(decision[0])!r}")
+        if not (rows["predicted_fraud"].astype(int) == (rows["risk_score"] >= rows["decision_threshold"]).astype(int)).all():
+            problems.append(f"{model_name}: predicted_fraud is not score >= decision threshold")
+        val_scores = rows.loc[rows["part"] == "validation", "risk_score"].to_numpy(dtype=float)
+        for r in thr.itertuples(index=False):
+            if int(r.validation_rows) != len(val_scores) or int(r.validation_alerts) != int((val_scores >= r.cut_off).sum()):
+                problems.append(f"{model_name} {r.kind} {r.budget_per_1000:g}/1,000: validation_rows / validation_alerts "
+                                f"({r.validation_rows}, {r.validation_alerts}) do not match the scores "
+                                f"({len(val_scores)}, {int((val_scores >= r.cut_off).sum())})")
+    if problems:
+        raise PredictionsMismatch("Cut-offs do not belong to these predictions (re-run python -m src.risk_analysis): "
+                                  + "; ".join(problems[:5]) + (f" (+{len(problems) - 5} more)" if len(problems) > 5 else ""))
+
+
+def _load_predictions(conn: Connection, predictions: pd.DataFrame, thresholds: pd.DataFrame) -> dict:
+    """Replace the stored predictions and cut-offs of every (model, split) in the files, then reconcile (same transaction)."""
+    pred, thr = _prediction_frames(predictions, thresholds)
+    for model_name, split_column in pred[["model_name", "split_column"]].drop_duplicates().itertuples(index=False):
+        params = {"m": model_name, "s": split_column}
+        conn.execute(text("DELETE FROM risk_thresholds WHERE model_name = :m AND split_column = :s"), params)
+        conn.execute(text("DELETE FROM model_predictions WHERE model_name = :m AND split_column = :s"), params)
+    insert_frame(conn, "model_predictions", pred)
+    insert_frame(conn, "risk_thresholds", thr)
+    return reconcile_predictions(conn, predictions, thresholds)
+
+
+def load_predictions(engine: Engine, predictions: pd.DataFrame, thresholds: pd.DataFrame) -> dict:
+    """Load (or replace) predictions and cut-offs in ONE transaction; any mismatch rolls everything back."""
+    with engine.begin() as conn:
+        return _load_predictions(conn, predictions, thresholds)
+
+
+def reconcile_predictions(conn_or_engine, predictions: pd.DataFrame, thresholds: pd.DataFrame) -> dict:
+    """Compare the database with the prediction and threshold files: rows per model / split / part (through the view,
+    so a row without a band or with the wrong part is caught), an id-weighted checksum of the scores, alert counts,
+    and every cut-off exactly."""
+    def _run(conn):
+        db = pd.read_sql_query(text(
+            "SELECT model_name, split_column, part, COUNT(*) AS n, SUM(predicted_fraud) AS alerts, "
+            "SUM(transaction_id * risk_score) AS weighted, SUM(CASE WHEN risk_band IS NULL THEN 1 ELSE 0 END) AS no_band "
+            "FROM v_risk_scored GROUP BY model_name, split_column, part"), conn)
+        stored = int(conn.execute(text("SELECT COUNT(*) FROM model_predictions")).scalar_one())
+        cuts = pd.read_sql_query(text(f"SELECT {', '.join(THRESHOLD_COLUMNS)} FROM risk_thresholds"), conn)
+        return db, stored, cuts
+
+    if isinstance(conn_or_engine, Engine):
+        with conn_or_engine.connect() as conn:
+            db, stored, cuts = _run(conn)
+    else:
+        db, stored, cuts = _run(conn_or_engine)
+    exp = (predictions.assign(weighted=predictions["transaction_id"] * predictions["risk_score"])
+           .groupby(["model_name", "split_column", "part"])
+           .agg(n=("transaction_id", "size"), alerts=("predicted_fraud", "sum"), weighted=("weighted", "sum")).reset_index())
+    merged = exp.merge(db, on=["model_name", "split_column", "part"], how="outer", suffixes=("_file", "_db"), indicator=True)
+    problems = []
+    if stored != len(predictions):
+        problems.append(f"model_predictions has {stored:,} rows, the file {len(predictions):,}")
+    if (merged["_merge"] != "both").any():
+        problems.append("model / split / part combinations differ (a part was mislabelled or rows lost their band)")
+    else:
+        for _, r in merged.iterrows():
+            if int(r["n_file"]) != int(r["n_db"]) or int(r["alerts_file"]) != int(r["alerts_db"]) or int(r["no_band"]):
+                problems.append(f"{r['model_name']}/{r['part']}: rows or alerts differ, or rows without a band")
+            if not np.isclose(float(r["weighted_file"]), float(r["weighted_db"]), rtol=1e-12, atol=0):
+                problems.append(f"{r['model_name']}/{r['part']}: score checksum differs")
+    key = ["model_name", "split_column", "kind", "budget_per_1000"]
+    a = thresholds[THRESHOLD_COLUMNS].sort_values(key).reset_index(drop=True)
+    b = cuts.sort_values(key).reset_index(drop=True)
+    if len(a) != len(b) or not (a[key].astype(str).to_numpy() == b[key].astype(str).to_numpy()).all() \
+            or not np.array_equal(a["cut_off"].to_numpy(dtype=float), b["cut_off"].to_numpy(dtype=float)):
+        problems.append("risk_thresholds differ from the file (cut-offs must match exactly)")
+    if problems:
+        raise PredictionsMismatch("; ".join(problems))
+    return {"prediction_rows": stored, "groups": int(len(merged)), "cut_offs": int(len(b))}
 
 
 class ReconciliationError(RuntimeError):
@@ -454,7 +593,9 @@ def _markdown_table(frame: pd.DataFrame, max_rows: int = 50) -> str:
 
 
 REPORT_NOTES = (
-    "`actual_fraud` is the historical label. No result here is a model prediction.",
+    "`actual_fraud` is the historical label. Queries from fraud_analysis.sql and business_queries.sql use no model; "
+    "queries from risk_queries.sql (if present) report the saved model's alerts in the TEST window only - an alert "
+    "(High risk band) is a prediction sent to review, never confirmed fraud.",
     "Rates and lifts are point estimates. Their uncertainty (fraud arrives in bursts) is assessed with "
     "hour-level bootstrap intervals in `reports/eda_findings.md`.",
     "There is no customer-level analysis: the dataset has no customer, card, merchant or location "
@@ -469,6 +610,11 @@ def write_results(engine: Engine, results: dict[str, pd.DataFrame], queries: lis
     results_dir = RESULTS_DIR if results_dir is None else results_dir
     report_path = RESULTS_REPORT if report_path is None else report_path
     results_dir.mkdir(parents=True, exist_ok=True)
+    # a project query not run this time (e.g. risk queries skipped) must not leave a stale CSV behind;
+    # only CSVs named after this project's own queries are ever removed
+    known = {q.name for q in load_queries(QUERY_FILES + RISK_QUERY_FILES)} - {q.name for q in queries}
+    for name in known:
+        (results_dir / f"{name}.csv").unlink(missing_ok=True)
     notes = "\n".join(f"- {n}" for n in REPORT_NOTES)
     parts = [f"# SQL Analysis Results\n\n*Generated by `python -m src.database run` on **{engine.dialect.name}**. "
              "Every table below is the actual output of the query above it (up to 50 rows are shown; CSV copies "
@@ -491,16 +637,33 @@ def main(argv: list[str] | None = None) -> None:
     engine = get_engine()
     print(f"Database: {describe(engine)}")
     df = load_processed_data()
+    prediction_files = read_prediction_files()
     if command in ("load", "all"):
-        check = load_dataframe(engine, df, force=force)
+        check = load_dataframe(engine, df, force=force, predictions=prediction_files)
         actual = check["actual"]
         print(f"Loaded and reconciled ({check['checks']} checks): {actual['rows']:,} transactions, "
               f"{actual['frauds']} frauds, amount {actual['amount_cents'] / 100:,.2f}")
+        if "predictions" in check:
+            print(f"Loaded and reconciled {check['predictions']['prediction_rows']:,} model predictions and "
+                  f"{check['predictions']['cut_offs']} risk cut-offs.")
+        else:
+            print("No predictions loaded (run python -m src.fraud_detection and python -m src.risk_analysis first).")
     if command in ("run", "all"):
         if command == "run":
             check = reconcile(engine, df)       # never publish results from a database that drifted
             print(f"Database reconciled with the processed data ({check['checks']} checks).")
         queries = load_queries()
+        with engine.connect() as conn:
+            have_predictions = stored_predictions(conn) > 0
+        if have_predictions and prediction_files is not None:
+            reconcile_predictions(engine, *prediction_files)       # never report risk from stale predictions
+            queries += load_queries(RISK_QUERY_FILES)
+        elif prediction_files is None:
+            print("Risk queries skipped: the prediction / cut-off files are missing "
+                  "(run python -m src.fraud_detection and python -m src.risk_analysis first).")
+        else:
+            print("Risk queries skipped: no model predictions are stored in the database "
+                  "(run python -m src.database load to load them).")
         results = run_all(engine, queries)
         write_results(engine, results, queries)
         print(f"Ran {len(queries)} queries -> {RESULTS_REPORT}")

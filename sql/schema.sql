@@ -10,7 +10,9 @@
 --   transaction_features  1:1   - the 28 anonymised PCA features, kept apart (wide, not business-readable)
 --   dim_hour              DIM   - the 48 elapsed hours, with an ASSUMED clock hour (no real clock in the data)
 --   dim_amount_band       DIM   - the fixed amount bands used throughout the project
---   model_predictions     FACT  - model risk scores, filled in Phases 5-6 (empty until then)
+--   model_predictions     FACT  - model risk scores (out-of-sample rows only), loaded after Phase 5
+--   risk_thresholds       DIM   - risk-band and scenario cut-offs, all chosen on VALIDATION scores (Phase 6)
+--   v_risk_scored         VIEW  - predictions + transactions + the part (validation/test) + the risk band
 --
 -- Honesty rules built into the schema:
 --   * actual_fraud is the HISTORICAL label. Predictions live in a different table and never overwrite it.
@@ -18,8 +20,11 @@
 --     inventing one would fabricate insights.
 -- =====================================================================================
 
+-- Views first, then tables that others depend on (PostgreSQL refuses to drop a table a view still uses)
+DROP VIEW IF EXISTS v_risk_scored;
 DROP VIEW IF EXISTS v_modelling_sample;
 DROP VIEW IF EXISTS v_transactions;
+DROP TABLE IF EXISTS risk_thresholds;
 DROP TABLE IF EXISTS model_predictions;
 DROP TABLE IF EXISTS transaction_features;
 DROP TABLE IF EXISTS transactions;
@@ -109,6 +114,23 @@ CREATE TABLE model_predictions (
 );
 
 -- -------------------------------------------------------------------------------------
+-- Risk cut-offs (Phase 6). Each is the score that fills an alert BUDGET (alerts per 1,000 transactions) on
+-- VALIDATION scores - never on test rows. kind = 'band': the two cut-offs that define High / Medium / Low;
+-- kind = 'scenario': the pre-declared what-if budgets.
+-- -------------------------------------------------------------------------------------
+CREATE TABLE risk_thresholds (
+    model_name        VARCHAR(50)       NOT NULL,
+    split_column      VARCHAR(20)       NOT NULL CHECK (split_column IN ('split_random', 'split_time')),
+    kind              VARCHAR(10)       NOT NULL CHECK (kind IN ('band', 'scenario')),
+    budget_per_1000   DOUBLE PRECISION  NOT NULL CHECK (budget_per_1000 > 0 AND budget_per_1000 < 1000),
+    cut_off           DOUBLE PRECISION  NOT NULL CHECK (cut_off >= 0 AND cut_off <= 1),
+    chosen_on         VARCHAR(12)       NOT NULL CHECK (chosen_on = 'validation'),
+    validation_rows   INTEGER           NOT NULL CHECK (validation_rows > 0),
+    validation_alerts INTEGER           NOT NULL CHECK (validation_alerts >= 0 AND validation_alerts <= validation_rows),
+    PRIMARY KEY (model_name, split_column, kind, budget_per_1000)
+);
+
+-- -------------------------------------------------------------------------------------
 -- Views
 -- -------------------------------------------------------------------------------------
 -- Everything a report or dashboard needs about a transaction, in one place
@@ -139,3 +161,35 @@ SELECT *
 FROM v_transactions
 WHERE split_random = 'train'
   AND split_time   = 'train';
+
+-- Every stored prediction with its transaction, the part of ITS OWN split (validation / test) and its risk band.
+-- High: score >= the higher band cut-off (the smaller budget); Medium: >= the lower one; Low: the rest.
+-- Queries must filter split_column: the two models score some of the same transactions.
+CREATE VIEW v_risk_scored AS
+WITH band_cuts AS (
+    SELECT model_name,
+           split_column,
+           MAX(cut_off) AS high_cut,
+           MIN(cut_off) AS medium_cut
+    FROM risk_thresholds
+    WHERE kind = 'band'
+    GROUP BY model_name, split_column
+)
+SELECT p.model_name,
+       p.split_column,
+       p.transaction_id,
+       CASE p.split_column WHEN 'split_time' THEN t.split_time ELSE t.split_random END AS part,
+       p.risk_score,
+       p.decision_threshold,
+       p.predicted_fraud,
+       CASE WHEN p.risk_score >= c.high_cut   THEN 'High'
+            WHEN p.risk_score >= c.medium_cut THEN 'Medium'
+            ELSE 'Low' END AS risk_band,
+       t.time_seconds,
+       t.elapsed_hour,
+       t.amount,
+       t.amount_band_id,
+       t.actual_fraud
+FROM model_predictions AS p
+INNER JOIN transactions AS t ON t.transaction_id = p.transaction_id
+INNER JOIN band_cuts    AS c ON c.model_name = p.model_name AND c.split_column = p.split_column;

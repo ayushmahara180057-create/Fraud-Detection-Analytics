@@ -634,10 +634,46 @@ def test_command_line_all_loads_runs_and_reports(monkeypatch, synthetic, tmp_pat
     monkeypatch.setattr(database, "load_processed_data", lambda: synthetic)
     monkeypatch.setattr(database, "RESULTS_REPORT", tmp_path / "r.md")
     monkeypatch.setattr(database, "RESULTS_DIR", tmp_path / "csv")
+    # never read the real prediction files into a synthetic database
+    monkeypatch.setattr(database, "PREDICTIONS_CSV", tmp_path / "missing_predictions.csv")
+    monkeypatch.setattr(database, "THRESHOLDS_CSV", tmp_path / "missing_thresholds.csv")
+    (tmp_path / "csv").mkdir()
+    (tmp_path / "csv" / "r01_risk_band_summary_test.csv").write_text("stale\n", encoding="utf-8")   # from an earlier run
     database.main(["all"])
     out = capsys.readouterr().out
     assert "Loaded and reconciled" in out and f"{len(synthetic):,} transactions" in out
+    assert "No predictions loaded" in out and "the prediction / cut-off files are missing" in out
     assert (tmp_path / "r.md").exists() and len(list((tmp_path / "csv").glob("*.csv"))) == len(QUERY_NAMES)
+    assert not (tmp_path / "csv" / "r01_risk_band_summary_test.csv").exists()      # stale risk result removed
+    engine.dispose()
+
+
+def test_command_line_all_with_prediction_files_runs_the_risk_queries(monkeypatch, synthetic, tmp_path, capsys):
+    from tests.test_risk_sql import synthetic_predictions
+    pred, thr = synthetic_predictions(synthetic)
+    pred.to_csv(tmp_path / "pred.csv", index=False)
+    thr.to_csv(tmp_path / "thr.csv", index=False)
+    engine = database.get_engine(URL.create("sqlite", database=str(tmp_path / "cli.db")))
+    monkeypatch.setattr(database, "get_engine", lambda *a, **k: engine)
+    monkeypatch.setattr(database, "load_processed_data", lambda: synthetic)
+    monkeypatch.setattr(database, "RESULTS_REPORT", tmp_path / "r.md")
+    monkeypatch.setattr(database, "RESULTS_DIR", tmp_path / "csv")
+    monkeypatch.setattr(database, "PREDICTIONS_CSV", tmp_path / "pred.csv")
+    monkeypatch.setattr(database, "THRESHOLDS_CSV", tmp_path / "thr.csv")
+    database.main(["all"])
+    out = capsys.readouterr().out
+    assert f"Loaded and reconciled {len(pred):,} model predictions and {len(thr)} risk cut-offs" in out
+    risk_names = [q.name for q in database.load_queries(database.RISK_QUERY_FILES)]
+    csvs = {p.stem for p in (tmp_path / "csv").glob("*.csv")}
+    assert len(csvs) == len(QUERY_NAMES) + len(risk_names) and set(risk_names) <= csvs
+    report = (tmp_path / "r.md").read_text(encoding="utf-8")
+    assert all(f"## {name}" in report for name in risk_names)
+    # "run" on its own reconciles the stored predictions with the files again; a changed file is refused
+    database.main(["run"])
+    thr.loc[thr.index[0], "cut_off"] = thr.loc[thr.index[0], "cut_off"] * 0.999
+    thr.to_csv(tmp_path / "thr.csv", index=False)
+    with pytest.raises(database.PredictionsMismatch):
+        database.main(["run"])
     engine.dispose()
 
 

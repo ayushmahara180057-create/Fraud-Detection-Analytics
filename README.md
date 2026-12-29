@@ -13,7 +13,7 @@
 | 3 | Exploratory data analysis | ✅ Done |
 | 4 | SQL database & business queries | 🟡 Verified on SQLite; PostgreSQL run pending |
 | 5 | Machine-learning fraud detection | ✅ Done |
-| 6 | Financial risk analysis | ⬜ |
+| 6 | Financial risk analysis | ✅ Done |
 | 7 | Power BI dashboard | ⬜ |
 | 8 | Testing & debugging | ⬜ |
 | 9 | GitHub documentation | ⬜ |
@@ -72,6 +72,11 @@ python -m src.database all       # create schema, load + reconcile data, run 24 
 python -m src.fraud_detection    # writes models/fraud_model.pkl, reports/model_performance.md, data/processed/model_predictions.csv
 python -m src.model_report       # optional: rebuild the Phase 5 report and charts from saved scores in seconds
 
+# Phase 6: financial risk analysis on the saved model (about 30 seconds), then load predictions into the database
+python -m src.risk_analysis      # writes reports/risk_analysis.md, reports/business_insights.md, data/processed/risk_thresholds.csv
+python -m src.database all       # reloads everything incl. predictions + risk cut-offs and runs the 5 risk queries too
+
+
 # Run all unit tests
 python -m pytest -q
 ```
@@ -85,14 +90,16 @@ Notebooks (open in VS Code or JupyterLab and pick the "Python - fraud-analytics"
 | `notebooks/03_exploratory_analysis.ipynb` | Business questions: fraud size and exposure, amounts, loss concentration, time patterns, monitoring segments (robust intervals), feature signal and correlations (training rows only) |
 | `notebooks/04_fraud_detection.ipynb` | Why accuracy misleads, one model step by step, SMOTE on training rows only, the alert-budget threshold, how the model family was chosen, the saved model and prediction function |
 | `notebooks/05_model_evaluation.ipynb` | Test results (scored once) with burst intervals, confusion matrix, bursts and largest frauds, baselines, random vs chronological split, is the score a probability, feature reliance, Phase 6 hand-off |
+| `notebooks/06_risk_analysis.ipynb` | Risk bands and their cut-offs, labelled fraud value per band, holding vs reviewing a payment, the alert-queue replay, alert explanations, label-free monitoring, business insights |
 
 ### SQL layer
 
 | File | Contents |
 |---|---|
-| `sql/schema.sql` | Star schema: `transactions` fact (actual label + quality flags + both splits), `transaction_features` (V1–V28, 1:1), `dim_hour`, `dim_amount_band`, `model_predictions` (filled in Phase 5–6), views `v_transactions` and `v_modelling_sample` |
+| `sql/schema.sql` | Star schema: `transactions` fact (actual label + quality flags + both splits), `transaction_features` (V1–V28, 1:1), `dim_hour`, `dim_amount_band`, `model_predictions` (out-of-sample model scores), `risk_thresholds` (band and scenario cut-offs chosen on validation), views `v_transactions`, `v_modelling_sample` and `v_risk_scored` (each prediction with its part and risk band) |
 | `sql/fraud_analysis.sql` | 16 analysis queries: overview, class balance, bands, hourly profile (LEFT JOIN), window functions, medians, duplicates, split balance, fraud bursts |
 | `sql/business_queries.sql` | 8 business queries: dashboard KPIs, exposure deciles (NTILE), monitoring segments (all rows vs training rows), count-vs-money ranking, holdout coverage |
+| `sql/risk_queries.sql` | 5 risk queries on the stored model scores (test window only): band summary, alert queue (ROW_NUMBER), bands by amount band, alerts per hour vs budget, scenario budgets (non-equi join) |
 | `reports/sql_results.md` | Generated: every query with its question, SQL concepts, SQL and actual result |
 
 How the SQL layer is verified:
@@ -155,10 +162,39 @@ The risk score ranks transactions; no calibration step was done, so it is not us
 a prediction for review, never confirmed fraud. All results, the chosen model and its limits are in the generated
 [reports/model_performance.md](reports/model_performance.md).
 
+### Risk analysis layer (Phase 6)
+
+| File | Contents |
+|---|---|
+| `src/risk_analysis.py` | Risk threshold configuration, Low/Medium/High bands, exposure under two actions, alert-queue replay, explanations, monitoring; `python -m src.risk_analysis` |
+| `src/risk_report.py` | Generates `reports/risk_analysis.md`, `reports/business_insights.md` and `reports/figures/06_*.png` |
+| `reports/risk_alert_queue_test.csv` | The test-window alert queue with a short explanation per alert (historical label in a separate column) |
+
+- **Bands from validation only:** High = the top 2 per 1,000 transactions (the Phase 5 alert threshold), Medium = the
+  next 8 per 1,000 (a descriptive watch list), Low = the rest. Other budgets can be tried with
+  `python -m src.risk_analysis --high 3 --medium 12`; such what-if runs go to `reports/custom/` and never change the
+  main results or the database.
+- **Exposure without inventing money:** fraud values are labelled and gross. Two actions are kept apart - holding an
+  alerted payment in real time, and reviewing it afterwards (which can only stop later attempts of the same attack,
+  shown for review delays of 0–60 minutes). The risk score is never multiplied by an amount or added up.
+- **Suspicious transactions:** a time-ordered replay of the alert queue compares first-come-first-served,
+  highest-risk-first and largest-amount-first at several analyst capacities; the policy is chosen on validation by a
+  rule fixed in advance, and the test window is replayed straight after validation so a waiting backlog carries over.
+- **Explanations:** XGBoost's built-in TreeSHAP contributions, measured against a typical validation transaction so they
+  add up exactly to how far an alert's margin (the model's internal log-odds scale, not a probability) sits above it,
+  checked against the model's own output. V1–V28 are anonymised, so they name components, not business reasons.
+- **Monitoring:** alerts against the budget with 99% control limits, per hour and over the whole window (no labels
+  needed), and drift checks next to references for chance and for time of day.
+- **SQL:** predictions and cut-offs are loaded into `model_predictions` and `risk_thresholds` in one reconciled
+  transaction, and cut-offs left over from another model run are refused (each one is re-counted on the validation
+  scores); the view `v_risk_scored` adds each row's part and band. Every risk query is checked against an
+  independent pandas calculation, including scores exactly on a cut-off.
+
 Findings and decisions so far: [reports/data_quality_report.md](reports/data_quality_report.md) (Phase 2),
 [reports/eda_findings.md](reports/eda_findings.md) (Phase 3),
-[reports/sql_results.md](reports/sql_results.md) (Phase 4) and
-[reports/model_performance.md](reports/model_performance.md) (Phase 5).
+[reports/sql_results.md](reports/sql_results.md) (Phase 4),
+[reports/model_performance.md](reports/model_performance.md) (Phase 5),
+[reports/risk_analysis.md](reports/risk_analysis.md) and [reports/business_insights.md](reports/business_insights.md) (Phase 6).
 
 ## Dataset
 

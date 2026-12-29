@@ -1,0 +1,4 @@
+risk_band,transactions,per_1000_transactions,labelled_frauds,fraud_rate_pct,share_of_test_frauds_pct,labelled_fraud_value,genuine_payments
+High,108,1.9,58,53.704,78.4,5328.88,50
+Medium,362,6.38,5,1.381,6.8,673.0,357
+Low,56275,991.72,11,0.02,14.9,1725.79,56264

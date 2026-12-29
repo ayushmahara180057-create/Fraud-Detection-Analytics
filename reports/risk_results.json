@@ -1,0 +1,2649 @@
+{
+  "config": {
+    "high_per_1000": 2.0,
+    "medium_per_1000": 10.0,
+    "fingerprint": "0bc6f61eadf5",
+    "is_default": true,
+    "high_cut_off": 0.02737522218376398,
+    "medium_cut_off": 0.0015945631894282997,
+    "scenario_cut_offs": {
+      "1.0": 0.4064452052116394,
+      "2.0": 0.02737522218376398,
+      "5.0": 0.004763254430145025,
+      "10.0": 0.0015945631894282997,
+      "20.0": 0.0006899425352457911
+    },
+    "scenario_budgets": [
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "latencies_min": [
+      0,
+      5,
+      15,
+      30,
+      60
+    ],
+    "capacities_per_hour": [
+      10,
+      15,
+      20,
+      30
+    ],
+    "primary_capacity": 15,
+    "policies": [
+      "fifo",
+      "score_first",
+      "amount_first"
+    ],
+    "default_policy": "fifo",
+    "policy_min_extra_frauds": 3,
+    "min_frauds_verdict": 5,
+    "min_bursts_bootstrap": 5,
+    "step_min_extra_frauds": 3,
+    "step_rule_note": "fixed in Phase 6 after Phase 5's validation break-even table was visible",
+    "target_p95_minutes": 30,
+    "n_boot": 2000
+  },
+  "model_name": "xgboost_time_v1",
+  "data_md5": "fc33fb758a83f1fc5964feb4fbfc95bf",
+  "scope": {
+    "validation": {
+      "rows": 56745,
+      "frauds": 57,
+      "bursts": 13,
+      "effective_n": 7.400911161731207,
+      "largest_burst": 13,
+      "intervals_approximate": true,
+      "fraud_value": 12231.09,
+      "first_hour": 33.44277777777778,
+      "last_hour": 40.342777777777776,
+      "window_hours": 6.899999999999999,
+      "night_rows": 0
+    },
+    "test": {
+      "rows": 56745,
+      "frauds": 74,
+      "bursts": 14,
+      "effective_n": 8.100591715976332,
+      "largest_burst": 17,
+      "intervals_approximate": true,
+      "fraud_value": 7727.67,
+      "first_hour": 40.342777777777776,
+      "last_hour": 47.99777777777778,
+      "window_hours": 7.655000000000001,
+      "night_rows": 0
+    }
+  },
+  "whole_file": {
+    "as_published": {
+      "rows": 284807,
+      "frauds": 492,
+      "fraud_value": 60127.97,
+      "transaction_value": 25162590.01
+    },
+    "deduplicated": {
+      "rows": 283726,
+      "frauds": 473,
+      "fraud_value": 58591.39,
+      "transaction_value": 25102001.68
+    }
+  },
+  "coverage": {
+    "rows": 113490,
+    "frauds": 131,
+    "fraud_value": 19958.76,
+    "test_rows": 56745,
+    "test_frauds": 74,
+    "test_fraud_value": 7727.67
+  },
+  "validation": {
+    "bands": [
+      {
+        "band": "High",
+        "rows": 113,
+        "share_of_rows": 0.001991364877962816,
+        "per_1000": 1.9913648779628161,
+        "budget_per_1000": 2.0,
+        "actual_frauds": 45,
+        "fraud_bursts": 11,
+        "fraud_rate": 0.39823008849557523,
+        "lift": 396.4485328365161,
+        "lift_low": 321.0553589313067,
+        "lift_high": 509.3170862644958,
+        "interval_method": "burst bootstrap (11 bursts)",
+        "verdict": "elevated",
+        "share_of_part_frauds": 0.7894736842105263,
+        "value_fraud_value": 7757.76,
+        "value_frauds": 45,
+        "value_share": 0.6342656296372605,
+        "value_largest_fraud": 1335.0,
+        "value_share_without_largest": 0.5894554835725476,
+        "value_leave_one_burst_out": [
+          0.5844514755389749,
+          0.7663919050305958
+        ],
+        "transaction_value": 17389.16,
+        "genuine_payments": 68,
+        "genuine_value": 9631.4,
+        "per_hour": 16.3768115942029,
+        "genuine_per_hour": 9.855072463768115,
+        "genuine_per_fraud": 1.511111111111111,
+        "peak_60_min": 26,
+        "peak_10_min": 9
+      },
+      {
+        "band": "Medium",
+        "rows": 454,
+        "share_of_rows": 0.008000704907921402,
+        "per_1000": 8.000704907921403,
+        "budget_per_1000": 8.0,
+        "actual_frauds": 4,
+        "fraud_bursts": 4,
+        "fraud_rate": 0.00881057268722467,
+        "lift": 8.77115696730814,
+        "lift_low": 2.3898450663276076,
+        "lift_high": 22.45764546664281,
+        "interval_method": "exact Poisson on 4 frauds (4 bursts)",
+        "verdict": "not evidenced",
+        "share_of_part_frauds": 0.07017543859649122,
+        "value_fraud_value": 1229.6200000000001,
+        "value_frauds": 4,
+        "value_share": 0.10053233195079099,
+        "value_largest_fraud": 723.21,
+        "value_share_without_largest": 0.04400549884079431,
+        "value_leave_one_burst_out": [
+          0.04400549884079431,
+          0.12236595543109513
+        ],
+        "transaction_value": 129987.46999999999,
+        "genuine_payments": 450,
+        "genuine_value": 128757.85,
+        "per_hour": 65.79710144927536,
+        "genuine_per_hour": 65.21739130434783,
+        "genuine_per_fraud": 112.5,
+        "peak_60_min": 87,
+        "peak_10_min": 20
+      },
+      {
+        "band": "Low",
+        "rows": 56178,
+        "share_of_rows": 0.9900079302141158,
+        "per_1000": 990.0079302141157,
+        "budget_per_1000": null,
+        "actual_frauds": 8,
+        "fraud_bursts": 5,
+        "fraud_rate": 0.00014240449998219944,
+        "lift": 0.1417674272191212,
+        "lift_low": 0.061195101625017824,
+        "lift_high": 0.19145455055868363,
+        "interval_method": "burst bootstrap (5 bursts)",
+        "verdict": "lower than average",
+        "share_of_part_frauds": 0.14035087719298245,
+        "value_fraud_value": 3243.71,
+        "value_frauds": 8,
+        "value_share": 0.26520203841194856,
+        "value_largest_fraud": 2125.87,
+        "value_share_without_largest": 0.11062005577315487,
+        "value_leave_one_burst_out": [
+          0.11124213953830887,
+          0.30132337750165356
+        ],
+        "transaction_value": 5605672.5600000005,
+        "genuine_payments": 56170,
+        "genuine_value": 5602428.850000001,
+        "per_hour": 8141.739130434782,
+        "genuine_per_hour": 8140.579710144927,
+        "genuine_per_fraud": 7021.25,
+        "peak_60_min": 8605,
+        "peak_10_min": 1521
+      }
+    ],
+    "scenarios": [
+      {
+        "budget_per_1000": 1.0,
+        "cut_off": 0.4064452052116394,
+        "alerts": 56,
+        "alerts_per_1000": 0.9868710899638735,
+        "frauds_alerted": 43,
+        "hold": {
+          "fraud_value": 7756.2300000000005,
+          "frauds": 43,
+          "share": 0.6341405385783279,
+          "largest_fraud": 1335.0,
+          "share_without_largest": 0.5893150662301798,
+          "leave_one_burst_out": [
+            0.5843093466903487,
+            0.7662396466810166
+          ]
+        },
+        "genuine_held": 13,
+        "genuine_held_value": 903.04,
+        "not_alerted_frauds": 14,
+        "not_alerted_value": 4474.860000000001,
+        "largest_not_alerted": 2125.87,
+        "review_after_latency": {
+          "0": {
+            "frauds": 43,
+            "fraud_value": 7612.56,
+            "share": 0.6223942428679701,
+            "share_without_largest": 0.5761296024537242,
+            "leave_one_burst_out": [
+              0.5640102438617788,
+              0.7530369569825381
+            ],
+            "alerted_frauds": 32,
+            "alerted_value": 6467.5,
+            "not_alerted_frauds": 11,
+            "not_alerted_value": 1145.06
+          },
+          "5": {
+            "frauds": 32,
+            "fraud_value": 5105.83,
+            "share": 0.4174468506077545,
+            "share_without_largest": 0.3460718477912719,
+            "leave_one_burst_out": [
+              0.3328833520000537,
+              0.5035790663677228
+            ],
+            "alerted_frauds": 24,
+            "alerted_value": 3988.4199999999996,
+            "not_alerted_frauds": 8,
+            "not_alerted_value": 1117.41
+          },
+          "15": {
+            "frauds": 16,
+            "fraud_value": 1600.23,
+            "share": 0.13083298381419808,
+            "share_without_largest": 0.10428241384365726,
+            "leave_one_burst_out": [
+              0.07098410243985863,
+              0.15924730637066847
+            ],
+            "alerted_frauds": 14,
+            "alerted_value": 1324.06,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 276.17
+          },
+          "30": {
+            "frauds": 4,
+            "fraud_value": 11.9,
+            "share": 0.0009729304583647083,
+            "share_without_largest": 0.0002454551925636895,
+            "leave_one_burst_out": [
+              0.0,
+              0.0011842316078382199
+            ],
+            "alerted_frauds": 4,
+            "alerted_value": 11.9,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3505.6000000000004,
+          "largest_burst": 57,
+          "largest_burst_share": 0.3808192606115928
+        },
+        "longest_burst_minutes": 35.6,
+        "burst_timing": {
+          "bursts": 13,
+          "bursts_alerted": 11,
+          "bursts_never_alerted": 2,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 7.833333333333333,
+          "minutes_to_first_alert": [
+            0.0,
+            7.833333333333333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 2.0,
+        "cut_off": 0.02737522218376398,
+        "alerts": 113,
+        "alerts_per_1000": 1.9913648779628161,
+        "frauds_alerted": 45,
+        "hold": {
+          "fraud_value": 7757.76,
+          "frauds": 45,
+          "share": 0.6342656296372605,
+          "largest_fraud": 1335.0,
+          "share_without_largest": 0.5894554835725476,
+          "leave_one_burst_out": [
+            0.5844514755389749,
+            0.7663919050305958
+          ]
+        },
+        "genuine_held": 68,
+        "genuine_held_value": 9631.4,
+        "not_alerted_frauds": 12,
+        "not_alerted_value": 4473.33,
+        "largest_not_alerted": 2125.87,
+        "review_after_latency": {
+          "0": {
+            "frauds": 43,
+            "fraud_value": 7612.56,
+            "share": 0.6223942428679701,
+            "share_without_largest": 0.5761296024537242,
+            "leave_one_burst_out": [
+              0.5640102438617788,
+              0.7530369569825381
+            ],
+            "alerted_frauds": 34,
+            "alerted_value": 6469.03,
+            "not_alerted_frauds": 9,
+            "not_alerted_value": 1143.53
+          },
+          "5": {
+            "frauds": 32,
+            "fraud_value": 5105.83,
+            "share": 0.4174468506077545,
+            "share_without_largest": 0.3460718477912719,
+            "leave_one_burst_out": [
+              0.3328833520000537,
+              0.5035790663677228
+            ],
+            "alerted_frauds": 26,
+            "alerted_value": 3989.9500000000003,
+            "not_alerted_frauds": 6,
+            "not_alerted_value": 1115.8799999999999
+          },
+          "15": {
+            "frauds": 16,
+            "fraud_value": 1600.23,
+            "share": 0.13083298381419808,
+            "share_without_largest": 0.10428241384365726,
+            "leave_one_burst_out": [
+              0.07098410243985863,
+              0.15924730637066847
+            ],
+            "alerted_frauds": 14,
+            "alerted_value": 1324.06,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 276.17
+          },
+          "30": {
+            "frauds": 4,
+            "fraud_value": 11.9,
+            "share": 0.0009729304583647083,
+            "share_without_largest": 0.0002454551925636895,
+            "leave_one_burst_out": [
+              0.0,
+              0.0011842316078382199
+            ],
+            "alerted_frauds": 4,
+            "alerted_value": 11.9,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3505.6000000000004,
+          "largest_burst": 57,
+          "largest_burst_share": 0.3808192606115928
+        },
+        "longest_burst_minutes": 35.6,
+        "burst_timing": {
+          "bursts": 13,
+          "bursts_alerted": 11,
+          "bursts_never_alerted": 2,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 7.833333333333333,
+          "minutes_to_first_alert": [
+            0.0,
+            7.833333333333333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 5.0,
+        "cut_off": 0.004763254430145025,
+        "alerts": 283,
+        "alerts_per_1000": 4.987223543924575,
+        "frauds_alerted": 48,
+        "hold": {
+          "fraud_value": 8506.66,
+          "frauds": 48,
+          "share": 0.695494841424599,
+          "largest_fraud": 1335.0,
+          "share_without_largest": 0.6581865605001427,
+          "leave_one_burst_out": [
+            0.6540202956280051,
+            0.8409188841154734
+          ]
+        },
+        "genuine_held": 235,
+        "genuine_held_value": 63146.8,
+        "not_alerted_frauds": 9,
+        "not_alerted_value": 3724.43,
+        "largest_not_alerted": 2125.87,
+        "review_after_latency": {
+          "0": {
+            "frauds": 43,
+            "fraud_value": 7612.56,
+            "share": 0.6223942428679701,
+            "share_without_largest": 0.5761296024537242,
+            "leave_one_burst_out": [
+              0.5640102438617788,
+              0.7530369569825381
+            ],
+            "alerted_frauds": 36,
+            "alerted_value": 6494.719999999999,
+            "not_alerted_frauds": 7,
+            "not_alerted_value": 1117.84
+          },
+          "5": {
+            "frauds": 32,
+            "fraud_value": 5105.83,
+            "share": 0.4174468506077545,
+            "share_without_largest": 0.3460718477912719,
+            "leave_one_burst_out": [
+              0.3328833520000537,
+              0.5035790663677228
+            ],
+            "alerted_frauds": 27,
+            "alerted_value": 3993.1699999999996,
+            "not_alerted_frauds": 5,
+            "not_alerted_value": 1112.6599999999999
+          },
+          "15": {
+            "frauds": 16,
+            "fraud_value": 1600.23,
+            "share": 0.13083298381419808,
+            "share_without_largest": 0.10428241384365726,
+            "leave_one_burst_out": [
+              0.07098410243985863,
+              0.15924730637066847
+            ],
+            "alerted_frauds": 14,
+            "alerted_value": 1324.06,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 276.17
+          },
+          "30": {
+            "frauds": 4,
+            "fraud_value": 11.9,
+            "share": 0.0009729304583647083,
+            "share_without_largest": 0.0002454551925636895,
+            "leave_one_burst_out": [
+              0.0,
+              0.0011842316078382199
+            ],
+            "alerted_frauds": 4,
+            "alerted_value": 11.9,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3505.6000000000004,
+          "largest_burst": 57,
+          "largest_burst_share": 0.3808192606115928
+        },
+        "longest_burst_minutes": 35.6,
+        "burst_timing": {
+          "bursts": 13,
+          "bursts_alerted": 12,
+          "bursts_never_alerted": 1,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 7.833333333333333,
+          "minutes_to_first_alert": [
+            0.0,
+            7.833333333333333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 10.0,
+        "cut_off": 0.0015945631894282997,
+        "alerts": 567,
+        "alerts_per_1000": 9.992069785884219,
+        "frauds_alerted": 49,
+        "hold": {
+          "fraud_value": 8987.380000000001,
+          "frauds": 49,
+          "share": 0.7347979615880516,
+          "largest_fraud": 1335.0,
+          "share_without_largest": 0.7023051388158505,
+          "leave_one_burst_out": [
+            0.6986766224983465,
+            0.8887578604616909
+          ]
+        },
+        "genuine_held": 518,
+        "genuine_held_value": 138389.25,
+        "not_alerted_frauds": 8,
+        "not_alerted_value": 3243.71,
+        "largest_not_alerted": 2125.87,
+        "review_after_latency": {
+          "0": {
+            "frauds": 43,
+            "fraud_value": 7612.56,
+            "share": 0.6223942428679701,
+            "share_without_largest": 0.5761296024537242,
+            "leave_one_burst_out": [
+              0.5640102438617788,
+              0.7530369569825381
+            ],
+            "alerted_frauds": 36,
+            "alerted_value": 6494.719999999999,
+            "not_alerted_frauds": 7,
+            "not_alerted_value": 1117.84
+          },
+          "5": {
+            "frauds": 32,
+            "fraud_value": 5105.83,
+            "share": 0.4174468506077545,
+            "share_without_largest": 0.3460718477912719,
+            "leave_one_burst_out": [
+              0.3328833520000537,
+              0.5035790663677228
+            ],
+            "alerted_frauds": 27,
+            "alerted_value": 3993.1699999999996,
+            "not_alerted_frauds": 5,
+            "not_alerted_value": 1112.6599999999999
+          },
+          "15": {
+            "frauds": 16,
+            "fraud_value": 1600.23,
+            "share": 0.13083298381419808,
+            "share_without_largest": 0.10428241384365726,
+            "leave_one_burst_out": [
+              0.07098410243985863,
+              0.15924730637066847
+            ],
+            "alerted_frauds": 14,
+            "alerted_value": 1324.06,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 276.17
+          },
+          "30": {
+            "frauds": 4,
+            "fraud_value": 11.9,
+            "share": 0.0009729304583647083,
+            "share_without_largest": 0.0002454551925636895,
+            "leave_one_burst_out": [
+              0.0,
+              0.0011842316078382199
+            ],
+            "alerted_frauds": 4,
+            "alerted_value": 11.9,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3505.6000000000004,
+          "largest_burst": 57,
+          "largest_burst_share": 0.3808192606115928
+        },
+        "longest_burst_minutes": 35.6,
+        "burst_timing": {
+          "bursts": 13,
+          "bursts_alerted": 13,
+          "bursts_never_alerted": 0,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 7.833333333333333,
+          "minutes_to_first_alert": [
+            0.0,
+            7.833333333333333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 20.0,
+        "cut_off": 0.0006899425352457911,
+        "alerts": 1134,
+        "alerts_per_1000": 19.984139571768438,
+        "frauds_alerted": 50,
+        "hold": {
+          "fraud_value": 9708.18,
+          "frauds": 50,
+          "share": 0.7937297493518566,
+          "largest_fraud": 1335.0,
+          "share_without_largest": 0.7684573089979984,
+          "leave_one_burst_out": [
+            0.7656351022956132,
+            0.9604884607078917
+          ]
+        },
+        "genuine_held": 1084,
+        "genuine_held_value": 244804.90000000002,
+        "not_alerted_frauds": 7,
+        "not_alerted_value": 2522.91,
+        "largest_not_alerted": 2125.87,
+        "review_after_latency": {
+          "0": {
+            "frauds": 43,
+            "fraud_value": 7612.56,
+            "share": 0.6223942428679701,
+            "share_without_largest": 0.5761296024537242,
+            "leave_one_burst_out": [
+              0.5640102438617788,
+              0.7530369569825381
+            ],
+            "alerted_frauds": 37,
+            "alerted_value": 7215.5199999999995,
+            "not_alerted_frauds": 6,
+            "not_alerted_value": 397.04
+          },
+          "5": {
+            "frauds": 32,
+            "fraud_value": 5105.83,
+            "share": 0.4174468506077545,
+            "share_without_largest": 0.3460718477912719,
+            "leave_one_burst_out": [
+              0.3328833520000537,
+              0.5035790663677228
+            ],
+            "alerted_frauds": 28,
+            "alerted_value": 4713.97,
+            "not_alerted_frauds": 4,
+            "not_alerted_value": 391.86
+          },
+          "15": {
+            "frauds": 16,
+            "fraud_value": 1600.23,
+            "share": 0.13083298381419808,
+            "share_without_largest": 0.10428241384365726,
+            "leave_one_burst_out": [
+              0.07098410243985863,
+              0.15924730637066847
+            ],
+            "alerted_frauds": 14,
+            "alerted_value": 1324.06,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 276.17
+          },
+          "30": {
+            "frauds": 4,
+            "fraud_value": 11.9,
+            "share": 0.0009729304583647083,
+            "share_without_largest": 0.0002454551925636895,
+            "leave_one_burst_out": [
+              0.0,
+              0.0011842316078382199
+            ],
+            "alerted_frauds": 4,
+            "alerted_value": 11.9,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3505.6000000000004,
+          "largest_burst": 57,
+          "largest_burst_share": 0.3808192606115928
+        },
+        "longest_burst_minutes": 35.6,
+        "burst_timing": {
+          "bursts": 13,
+          "bursts_alerted": 13,
+          "bursts_never_alerted": 0,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 7.833333333333333,
+          "minutes_to_first_alert": [
+            0.0,
+            7.833333333333333,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "alert_rate_control": {
+      "High": {
+        "hours": [
+          {
+            "elapsed_hour": 33,
+            "transactions": 4683,
+            "alerts": 8,
+            "expected": 9.366,
+            "low": 3,
+            "high": 18,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 34,
+            "transactions": 8302,
+            "alerts": 12,
+            "expected": 16.604,
+            "low": 7,
+            "high": 28,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 35,
+            "transactions": 8307,
+            "alerts": 19,
+            "expected": 16.614,
+            "low": 7,
+            "high": 28,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 36,
+            "transactions": 7675,
+            "alerts": 17,
+            "expected": 15.35,
+            "low": 6,
+            "high": 26,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 37,
+            "transactions": 7758,
+            "alerts": 16,
+            "expected": 15.516,
+            "low": 6,
+            "high": 27,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 38,
+            "transactions": 8508,
+            "alerts": 16,
+            "expected": 17.016,
+            "low": 7,
+            "high": 29,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 39,
+            "transactions": 8567,
+            "alerts": 22,
+            "expected": 17.134,
+            "low": 8,
+            "high": 29,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 40,
+            "transactions": 2945,
+            "alerts": 3,
+            "expected": 5.89,
+            "low": 1,
+            "high": 13,
+            "outside": false
+          }
+        ],
+        "hours_outside": 0,
+        "hours_checked": 8,
+        "hours_below_expected": 4,
+        "window": {
+          "alerts": 113,
+          "expected": 113.49,
+          "low": 87,
+          "high": 142,
+          "outside": false
+        }
+      },
+      "Medium": {
+        "hours": [
+          {
+            "elapsed_hour": 33,
+            "transactions": 4683,
+            "alerts": 29,
+            "expected": 37.464,
+            "low": 23,
+            "high": 54,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 34,
+            "transactions": 8302,
+            "alerts": 77,
+            "expected": 66.416,
+            "low": 46,
+            "high": 88,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 35,
+            "transactions": 8307,
+            "alerts": 78,
+            "expected": 66.456,
+            "low": 46,
+            "high": 88,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 36,
+            "transactions": 7675,
+            "alerts": 65,
+            "expected": 61.4,
+            "low": 42,
+            "high": 82,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 37,
+            "transactions": 7758,
+            "alerts": 45,
+            "expected": 62.064,
+            "low": 43,
+            "high": 83,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 38,
+            "transactions": 8508,
+            "alerts": 74,
+            "expected": 68.064,
+            "low": 48,
+            "high": 90,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 39,
+            "transactions": 8567,
+            "alerts": 62,
+            "expected": 68.536,
+            "low": 48,
+            "high": 91,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 40,
+            "transactions": 2945,
+            "alerts": 24,
+            "expected": 23.56,
+            "low": 12,
+            "high": 37,
+            "outside": false
+          }
+        ],
+        "hours_outside": 0,
+        "hours_checked": 8,
+        "hours_below_expected": 3,
+        "window": {
+          "alerts": 454,
+          "expected": 453.96,
+          "low": 400,
+          "high": 510,
+          "outside": false
+        }
+      }
+    }
+  },
+  "test": {
+    "bands": [
+      {
+        "band": "High",
+        "rows": 108,
+        "share_of_rows": 0.0019032513877874702,
+        "per_1000": 1.9032513877874702,
+        "budget_per_1000": 2.0,
+        "actual_frauds": 58,
+        "fraud_bursts": 13,
+        "fraud_rate": 0.5370370370370371,
+        "lift": 411.8130630630631,
+        "lift_low": 323.57044958675004,
+        "lift_high": 529.9481765018605,
+        "interval_method": "burst bootstrap (13 bursts)",
+        "verdict": "elevated",
+        "share_of_part_frauds": 0.7837837837837838,
+        "value_fraud_value": 5328.88,
+        "value_frauds": 58,
+        "value_share": 0.689584311959491,
+        "value_largest_fraud": 1504.93,
+        "value_share_without_largest": 0.6145122566586423,
+        "value_leave_one_burst_out": [
+          0.6376278682735111,
+          0.7405633861464471
+        ],
+        "transaction_value": 39263.030000000006,
+        "genuine_payments": 50,
+        "genuine_value": 33934.15000000001,
+        "per_hour": 14.108425865447419,
+        "genuine_per_hour": 6.531678641410842,
+        "genuine_per_fraud": 0.8620689655172413,
+        "peak_60_min": 25,
+        "peak_10_min": 9
+      },
+      {
+        "band": "Medium",
+        "rows": 362,
+        "share_of_rows": 0.006379416688695039,
+        "per_1000": 6.37941668869504,
+        "budget_per_1000": 8.0,
+        "actual_frauds": 5,
+        "fraud_bursts": 4,
+        "fraud_rate": 0.013812154696132596,
+        "lift": 10.591496192324922,
+        "lift_low": 3.439029983846118,
+        "lift_high": 24.71701895778576,
+        "interval_method": "exact Poisson on 5 frauds (4 bursts)",
+        "verdict": "elevated",
+        "share_of_part_frauds": 0.06756756756756757,
+        "value_fraud_value": 673.0,
+        "value_frauds": 5,
+        "value_share": 0.08708964021496778,
+        "value_largest_fraud": 634.3,
+        "value_share_without_largest": 0.005455798865701358,
+        "value_leave_one_burst_out": [
+          0.0057552116638956395,
+          0.1440727856569441
+        ],
+        "transaction_value": 87535.31999999999,
+        "genuine_payments": 357,
+        "genuine_value": 86862.31999999999,
+        "per_hour": 47.2893533638145,
+        "genuine_per_hour": 46.63618549967342,
+        "genuine_per_fraud": 71.4,
+        "peak_60_min": 61,
+        "peak_10_min": 16
+      },
+      {
+        "band": "Low",
+        "rows": 56275,
+        "share_of_rows": 0.9917173319235175,
+        "per_1000": 991.7173319235175,
+        "budget_per_1000": null,
+        "actual_frauds": 11,
+        "fraud_bursts": 7,
+        "fraud_rate": 0.00019546868058640605,
+        "lift": 0.14989013891723799,
+        "lift_low": 0.07415616939952775,
+        "lift_high": 0.23918542878826207,
+        "interval_method": "burst bootstrap (7 bursts)",
+        "verdict": "lower than average",
+        "share_of_part_frauds": 0.14864864864864866,
+        "value_fraud_value": 1725.7900000000002,
+        "value_frauds": 11,
+        "value_share": 0.22332604782554122,
+        "value_largest_fraud": 1096.99,
+        "value_share_without_largest": 0.09483190261029037,
+        "value_leave_one_burst_out": [
+          0.13242708054589244,
+          0.26157805629614367
+        ],
+        "transaction_value": 4335316.36,
+        "genuine_payments": 56264,
+        "genuine_value": 4333590.57,
+        "per_hour": 7351.404310907903,
+        "genuine_per_hour": 7349.967341606793,
+        "genuine_per_fraud": 5114.909090909091,
+        "peak_60_min": 8603,
+        "peak_10_min": 1618
+      }
+    ],
+    "scenarios": [
+      {
+        "budget_per_1000": 1.0,
+        "cut_off": 0.4064452052116394,
+        "alerts": 69,
+        "alerts_per_1000": 1.2159661644197726,
+        "frauds_alerted": 56,
+        "hold": {
+          "fraud_value": 5089.4,
+          "frauds": 56,
+          "share": 0.6585943757950325,
+          "largest_fraud": 1504.93,
+          "share_without_largest": 0.5760276019888344,
+          "leave_one_burst_out": [
+            0.6013298755155276,
+            0.7049494820309503
+          ]
+        },
+        "genuine_held": 13,
+        "genuine_held_value": 27139.040000000005,
+        "not_alerted_frauds": 18,
+        "not_alerted_value": 2638.27,
+        "largest_not_alerted": 1096.99,
+        "review_after_latency": {
+          "0": {
+            "frauds": 54,
+            "fraud_value": 4202.65,
+            "share": 0.5438443929412099,
+            "share_without_largest": 0.4335260672951143,
+            "leave_one_burst_out": [
+              0.2984404602622425,
+              0.6249907054075194
+            ],
+            "alerted_frauds": 43,
+            "alerted_value": 2433.6400000000003,
+            "not_alerted_frauds": 11,
+            "not_alerted_value": 1769.01
+          },
+          "5": {
+            "frauds": 40,
+            "fraud_value": 4001.24,
+            "share": 0.5177809093814824,
+            "share_without_largest": 0.401159296387122,
+            "leave_one_burst_out": [
+              0.26632057800374637,
+              0.5950383234637153
+            ],
+            "alerted_frauds": 30,
+            "alerted_value": 2234.45,
+            "not_alerted_frauds": 10,
+            "not_alerted_value": 1766.7900000000002
+          },
+          "15": {
+            "frauds": 22,
+            "fraud_value": 681.25,
+            "share": 0.08815723238699374,
+            "share_without_largest": 0.059274458941499866,
+            "leave_one_burst_out": [
+              0.050419509241098524,
+              0.12025474979930428
+            ],
+            "alerted_frauds": 17,
+            "alerted_value": 431.78999999999996,
+            "not_alerted_frauds": 5,
+            "not_alerted_value": 249.45999999999998
+          },
+          "30": {
+            "frauds": 8,
+            "fraud_value": 130.45,
+            "share": 0.016880896829186545,
+            "share_without_largest": 0.00466798116037915,
+            "leave_one_burst_out": [
+              0.0042793684773882795,
+              0.019772311488554187
+            ],
+            "alerted_frauds": 6,
+            "alerted_value": 120.24999999999999,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 10.2
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3319.99,
+          "largest_burst": 68,
+          "largest_burst_share": 0.7944843207359058
+        },
+        "longest_burst_minutes": 38.53333333333333,
+        "burst_timing": {
+          "bursts": 14,
+          "bursts_alerted": 13,
+          "bursts_never_alerted": 1,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 8.7,
+          "minutes_to_first_alert": [
+            0.0,
+            8.383333333333333,
+            0.0,
+            0.0,
+            0.0,
+            8.7,
+            0.0,
+            0.0,
+            0.0,
+            0.7833333333333333,
+            8.45,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 2.0,
+        "cut_off": 0.02737522218376398,
+        "alerts": 108,
+        "alerts_per_1000": 1.9032513877874702,
+        "frauds_alerted": 58,
+        "hold": {
+          "fraud_value": 5328.88,
+          "frauds": 58,
+          "share": 0.689584311959491,
+          "largest_fraud": 1504.93,
+          "share_without_largest": 0.6145122566586423,
+          "leave_one_burst_out": [
+            0.6376278682735111,
+            0.7405633861464471
+          ]
+        },
+        "genuine_held": 50,
+        "genuine_held_value": 33934.15000000001,
+        "not_alerted_frauds": 16,
+        "not_alerted_value": 2398.7899999999995,
+        "largest_not_alerted": 1096.99,
+        "review_after_latency": {
+          "0": {
+            "frauds": 54,
+            "fraud_value": 4202.65,
+            "share": 0.5438443929412099,
+            "share_without_largest": 0.4335260672951143,
+            "leave_one_burst_out": [
+              0.2984404602622425,
+              0.6249907054075194
+            ],
+            "alerted_frauds": 45,
+            "alerted_value": 2673.1200000000003,
+            "not_alerted_frauds": 9,
+            "not_alerted_value": 1529.53
+          },
+          "5": {
+            "frauds": 40,
+            "fraud_value": 4001.24,
+            "share": 0.5177809093814824,
+            "share_without_largest": 0.401159296387122,
+            "leave_one_burst_out": [
+              0.26632057800374637,
+              0.5950383234637153
+            ],
+            "alerted_frauds": 31,
+            "alerted_value": 2471.71,
+            "not_alerted_frauds": 9,
+            "not_alerted_value": 1529.53
+          },
+          "15": {
+            "frauds": 22,
+            "fraud_value": 681.25,
+            "share": 0.08815723238699374,
+            "share_without_largest": 0.059274458941499866,
+            "leave_one_burst_out": [
+              0.050419509241098524,
+              0.12025474979930428
+            ],
+            "alerted_frauds": 18,
+            "alerted_value": 669.05,
+            "not_alerted_frauds": 4,
+            "not_alerted_value": 12.2
+          },
+          "30": {
+            "frauds": 8,
+            "fraud_value": 130.45,
+            "share": 0.016880896829186545,
+            "share_without_largest": 0.00466798116037915,
+            "leave_one_burst_out": [
+              0.0042793684773882795,
+              0.019772311488554187
+            ],
+            "alerted_frauds": 6,
+            "alerted_value": 120.24999999999999,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 10.2
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3319.99,
+          "largest_burst": 68,
+          "largest_burst_share": 0.7944843207359058
+        },
+        "longest_burst_minutes": 38.53333333333333,
+        "burst_timing": {
+          "bursts": 14,
+          "bursts_alerted": 13,
+          "bursts_never_alerted": 1,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 8.7,
+          "minutes_to_first_alert": [
+            0.0,
+            8.383333333333333,
+            0.0,
+            0.0,
+            0.0,
+            8.7,
+            0.0,
+            0.0,
+            0.0,
+            0.7833333333333333,
+            8.45,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 5.0,
+        "cut_off": 0.004763254430145025,
+        "alerts": 241,
+        "alerts_per_1000": 4.24707022645167,
+        "frauds_alerted": 61,
+        "hold": {
+          "fraud_value": 5359.580000000001,
+          "frauds": 61,
+          "share": 0.6935570488905454,
+          "largest_fraud": 1504.93,
+          "share_without_largest": 0.6194457746908919,
+          "leave_one_burst_out": [
+            0.6422810684475136,
+            0.745128889972845
+          ]
+        },
+        "genuine_held": 180,
+        "genuine_held_value": 66845.11000000002,
+        "not_alerted_frauds": 13,
+        "not_alerted_value": 2368.09,
+        "largest_not_alerted": 1096.99,
+        "review_after_latency": {
+          "0": {
+            "frauds": 54,
+            "fraud_value": 4202.65,
+            "share": 0.5438443929412099,
+            "share_without_largest": 0.4335260672951143,
+            "leave_one_burst_out": [
+              0.2984404602622425,
+              0.6249907054075194
+            ],
+            "alerted_frauds": 47,
+            "alerted_value": 2691.51,
+            "not_alerted_frauds": 7,
+            "not_alerted_value": 1511.14
+          },
+          "5": {
+            "frauds": 40,
+            "fraud_value": 4001.24,
+            "share": 0.5177809093814824,
+            "share_without_largest": 0.401159296387122,
+            "leave_one_burst_out": [
+              0.26632057800374637,
+              0.5950383234637153
+            ],
+            "alerted_frauds": 33,
+            "alerted_value": 2490.1000000000004,
+            "not_alerted_frauds": 7,
+            "not_alerted_value": 1511.14
+          },
+          "15": {
+            "frauds": 22,
+            "fraud_value": 681.25,
+            "share": 0.08815723238699374,
+            "share_without_largest": 0.059274458941499866,
+            "leave_one_burst_out": [
+              0.050419509241098524,
+              0.12025474979930428
+            ],
+            "alerted_frauds": 19,
+            "alerted_value": 670.05,
+            "not_alerted_frauds": 3,
+            "not_alerted_value": 11.2
+          },
+          "30": {
+            "frauds": 8,
+            "fraud_value": 130.45,
+            "share": 0.016880896829186545,
+            "share_without_largest": 0.00466798116037915,
+            "leave_one_burst_out": [
+              0.0042793684773882795,
+              0.019772311488554187
+            ],
+            "alerted_frauds": 6,
+            "alerted_value": 120.24999999999999,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 10.2
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 3319.99,
+          "largest_burst": 68,
+          "largest_burst_share": 0.7944843207359058
+        },
+        "longest_burst_minutes": 38.53333333333333,
+        "burst_timing": {
+          "bursts": 14,
+          "bursts_alerted": 14,
+          "bursts_never_alerted": 0,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 8.7,
+          "minutes_to_first_alert": [
+            0.0,
+            8.383333333333333,
+            0.0,
+            0.0,
+            0.0,
+            8.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.7833333333333333,
+            8.45,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 10.0,
+        "cut_off": 0.0015945631894282997,
+        "alerts": 470,
+        "alerts_per_1000": 8.28266807648251,
+        "frauds_alerted": 63,
+        "hold": {
+          "fraud_value": 6001.88,
+          "frauds": 63,
+          "share": 0.7766739521744588,
+          "largest_fraud": 1504.93,
+          "share_without_largest": 0.7226639711766842,
+          "leave_one_burst_out": [
+            0.7384219437038565,
+            0.8675729194541076
+          ]
+        },
+        "genuine_held": 407,
+        "genuine_held_value": 120796.47,
+        "not_alerted_frauds": 11,
+        "not_alerted_value": 1725.7900000000002,
+        "largest_not_alerted": 1096.99,
+        "review_after_latency": {
+          "0": {
+            "frauds": 57,
+            "fraud_value": 5567.95,
+            "share": 0.7205211920281275,
+            "share_without_largest": 0.6529310239540781,
+            "leave_one_burst_out": [
+              0.5907176879850149,
+              0.7731494838155122
+            ],
+            "alerted_frauds": 49,
+            "alerted_value": 4036.86,
+            "not_alerted_frauds": 8,
+            "not_alerted_value": 1531.0900000000001
+          },
+          "5": {
+            "frauds": 42,
+            "fraud_value": 5346.589999999999,
+            "share": 0.6918760764887734,
+            "share_without_largest": 0.617358269829689,
+            "leave_one_burst_out": [
+              0.5543270002675944,
+              0.7431971018717077
+            ],
+            "alerted_frauds": 35,
+            "alerted_value": 3835.45,
+            "not_alerted_frauds": 7,
+            "not_alerted_value": 1511.14
+          },
+          "15": {
+            "frauds": 25,
+            "fraud_value": 682.84,
+            "share": 0.0883629865146933,
+            "share_without_largest": 0.05948673036589453,
+            "leave_one_burst_out": [
+              0.050634434226871576,
+              0.12059512978324863
+            ],
+            "alerted_frauds": 22,
+            "alerted_value": 671.6399999999999,
+            "not_alerted_frauds": 3,
+            "not_alerted_value": 11.2
+          },
+          "30": {
+            "frauds": 8,
+            "fraud_value": 130.45,
+            "share": 0.016880896829186545,
+            "share_without_largest": 0.00466798116037915,
+            "leave_one_burst_out": [
+              0.0042793684773882795,
+              0.019772311488554187
+            ],
+            "alerted_frauds": 6,
+            "alerted_value": 120.24999999999999,
+            "not_alerted_frauds": 2,
+            "not_alerted_value": 10.2
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 4663.749999999999,
+          "largest_burst": 68,
+          "largest_burst_share": 0.5655706244974539
+        },
+        "longest_burst_minutes": 38.53333333333333,
+        "burst_timing": {
+          "bursts": 14,
+          "bursts_alerted": 14,
+          "bursts_never_alerted": 0,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 8.7,
+          "minutes_to_first_alert": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            8.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.7833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "budget_per_1000": 20.0,
+        "cut_off": 0.0006899425352457911,
+        "alerts": 909,
+        "alerts_per_1000": 16.019032513877875,
+        "frauds_alerted": 65,
+        "hold": {
+          "fraud_value": 6012.08,
+          "frauds": 65,
+          "share": 0.7779938843144182,
+          "largest_fraud": 1504.93,
+          "share_without_largest": 0.7243031204903306,
+          "leave_one_burst_out": [
+            0.7399679580939158,
+            0.8675729194541076
+          ]
+        },
+        "genuine_held": 844,
+        "genuine_held_value": 190503.93,
+        "not_alerted_frauds": 9,
+        "not_alerted_value": 1715.59,
+        "largest_not_alerted": 1096.99,
+        "review_after_latency": {
+          "0": {
+            "frauds": 57,
+            "fraud_value": 5567.95,
+            "share": 0.7205211920281275,
+            "share_without_largest": 0.6529310239540781,
+            "leave_one_burst_out": [
+              0.5907176879850149,
+              0.7731494838155122
+            ],
+            "alerted_frauds": 51,
+            "alerted_value": 4047.06,
+            "not_alerted_frauds": 6,
+            "not_alerted_value": 1520.89
+          },
+          "5": {
+            "frauds": 42,
+            "fraud_value": 5346.589999999999,
+            "share": 0.6918760764887734,
+            "share_without_largest": 0.617358269829689,
+            "leave_one_burst_out": [
+              0.5543270002675944,
+              0.7431971018717077
+            ],
+            "alerted_frauds": 37,
+            "alerted_value": 3845.65,
+            "not_alerted_frauds": 5,
+            "not_alerted_value": 1500.94
+          },
+          "15": {
+            "frauds": 25,
+            "fraud_value": 682.84,
+            "share": 0.0883629865146933,
+            "share_without_largest": 0.05948673036589453,
+            "leave_one_burst_out": [
+              0.050634434226871576,
+              0.12059512978324863
+            ],
+            "alerted_frauds": 24,
+            "alerted_value": 681.84,
+            "not_alerted_frauds": 1,
+            "not_alerted_value": 1.0
+          },
+          "30": {
+            "frauds": 8,
+            "fraud_value": 130.45,
+            "share": 0.016880896829186545,
+            "share_without_largest": 0.00466798116037915,
+            "leave_one_burst_out": [
+              0.0042793684773882795,
+              0.019772311488554187
+            ],
+            "alerted_frauds": 8,
+            "alerted_value": 130.45,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          },
+          "60": {
+            "frauds": 0,
+            "fraud_value": 0.0,
+            "share": 0.0,
+            "share_without_largest": null,
+            "leave_one_burst_out": [
+              0.0,
+              0.0
+            ],
+            "alerted_frauds": 0,
+            "alerted_value": 0.0,
+            "not_alerted_frauds": 0,
+            "not_alerted_value": 0.0
+          }
+        },
+        "drop_5_to_15_minutes": {
+          "value": 4663.749999999999,
+          "largest_burst": 68,
+          "largest_burst_share": 0.5655706244974539
+        },
+        "longest_burst_minutes": 38.53333333333333,
+        "burst_timing": {
+          "bursts": 14,
+          "bursts_alerted": 14,
+          "bursts_never_alerted": 0,
+          "median_minutes_to_first_alert": 0.0,
+          "worst_minutes_to_first_alert": 8.7,
+          "minutes_to_first_alert": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            8.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.7833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "alert_rate_control": {
+      "High": {
+        "hours": [
+          {
+            "elapsed_hour": 40,
+            "transactions": 5681,
+            "alerts": 10,
+            "expected": 11.362,
+            "low": 4,
+            "high": 21,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 41,
+            "transactions": 8256,
+            "alerts": 24,
+            "expected": 16.512,
+            "low": 7,
+            "high": 28,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 42,
+            "transactions": 8411,
+            "alerts": 19,
+            "expected": 16.822,
+            "low": 7,
+            "high": 28,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 43,
+            "transactions": 7621,
+            "alerts": 12,
+            "expected": 15.242,
+            "low": 6,
+            "high": 26,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 44,
+            "transactions": 7759,
+            "alerts": 13,
+            "expected": 15.518,
+            "low": 6,
+            "high": 27,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 45,
+            "transactions": 7754,
+            "alerts": 10,
+            "expected": 15.508,
+            "low": 6,
+            "high": 27,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 46,
+            "transactions": 6435,
+            "alerts": 14,
+            "expected": 12.87,
+            "low": 5,
+            "high": 23,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 47,
+            "transactions": 4828,
+            "alerts": 6,
+            "expected": 9.656,
+            "low": 3,
+            "high": 19,
+            "outside": false
+          }
+        ],
+        "hours_outside": 0,
+        "hours_checked": 8,
+        "hours_below_expected": 5,
+        "window": {
+          "alerts": 108,
+          "expected": 113.49,
+          "low": 87,
+          "high": 142,
+          "outside": false
+        }
+      },
+      "Medium": {
+        "hours": [
+          {
+            "elapsed_hour": 40,
+            "transactions": 5681,
+            "alerts": 38,
+            "expected": 45.448,
+            "low": 29,
+            "high": 64,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 41,
+            "transactions": 8256,
+            "alerts": 52,
+            "expected": 66.048,
+            "low": 46,
+            "high": 88,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 42,
+            "transactions": 8411,
+            "alerts": 51,
+            "expected": 67.288,
+            "low": 47,
+            "high": 89,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 43,
+            "transactions": 7621,
+            "alerts": 41,
+            "expected": 60.968,
+            "low": 42,
+            "high": 82,
+            "outside": true
+          },
+          {
+            "elapsed_hour": 44,
+            "transactions": 7759,
+            "alerts": 58,
+            "expected": 62.072,
+            "low": 43,
+            "high": 83,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 45,
+            "transactions": 7754,
+            "alerts": 53,
+            "expected": 62.032,
+            "low": 43,
+            "high": 83,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 46,
+            "transactions": 6435,
+            "alerts": 36,
+            "expected": 51.48,
+            "low": 34,
+            "high": 71,
+            "outside": false
+          },
+          {
+            "elapsed_hour": 47,
+            "transactions": 4828,
+            "alerts": 33,
+            "expected": 38.624,
+            "low": 24,
+            "high": 56,
+            "outside": false
+          }
+        ],
+        "hours_outside": 1,
+        "hours_checked": 8,
+        "hours_below_expected": 8,
+        "window": {
+          "alerts": 362,
+          "expected": 453.96,
+          "low": 400,
+          "high": 510,
+          "outside": true
+        }
+      }
+    }
+  },
+  "queue": {
+    "table": {
+      "validation": [
+        {
+          "capacity_per_hour": 10,
+          "policy": "fifo",
+          "alerts": 113,
+          "median_wait_minutes": 126.25,
+          "p95_wait_minutes": 263.78999999999996,
+          "max_wait_minutes": 276.1333333333333,
+          "max_backlog": 46,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 44,
+          "frauds_reviewed_within_30": 5,
+          "fraud_value_reviewed_within_30": 241.13,
+          "bursts_reviewed_within_30": 3,
+          "frauds_reviewed_within_60": 9,
+          "fraud_value_reviewed_within_60": 428.38,
+          "bursts_reviewed_within_60": 4,
+          "fraud_value_after_first_review": 0.0,
+          "frauds_after_first_review": 0
+        },
+        {
+          "capacity_per_hour": 10,
+          "policy": "score_first",
+          "alerts": 113,
+          "median_wait_minutes": 30.116666666666667,
+          "p95_wait_minutes": 446.6499999999999,
+          "max_wait_minutes": 661.9166666666666,
+          "max_backlog": 46,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 44,
+          "frauds_reviewed_within_30": 38,
+          "fraud_value_reviewed_within_30": 7337.29,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 42,
+          "fraud_value_reviewed_within_60": 7431.64,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 2460.25,
+          "frauds_after_first_review": 24
+        },
+        {
+          "capacity_per_hour": 10,
+          "policy": "amount_first",
+          "alerts": 113,
+          "median_wait_minutes": 30.75,
+          "p95_wait_minutes": 451.0999999999998,
+          "max_wait_minutes": 557.6833333333333,
+          "max_backlog": 46,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 44,
+          "frauds_reviewed_within_30": 21,
+          "fraud_value_reviewed_within_30": 7367.43,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 26,
+          "fraud_value_reviewed_within_60": 7732.05,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 1600.23,
+          "frauds_after_first_review": 17
+        },
+        {
+          "capacity_per_hour": 15,
+          "policy": "fifo",
+          "alerts": 113,
+          "median_wait_minutes": 42.53333333333333,
+          "p95_wait_minutes": 76.05999999999997,
+          "max_wait_minutes": 86.51666666666667,
+          "max_backlog": 21,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 17,
+          "frauds_reviewed_within_30": 13,
+          "fraud_value_reviewed_within_30": 1340.4999999999998,
+          "bursts_reviewed_within_30": 5,
+          "frauds_reviewed_within_60": 37,
+          "fraud_value_reviewed_within_60": 6931.51,
+          "bursts_reviewed_within_60": 10,
+          "fraud_value_after_first_review": 808.4000000000001,
+          "frauds_after_first_review": 12
+        },
+        {
+          "capacity_per_hour": 15,
+          "policy": "score_first",
+          "alerts": 113,
+          "median_wait_minutes": 9.8,
+          "p95_wait_minutes": 167.93999999999994,
+          "max_wait_minutes": 343.75,
+          "max_backlog": 21,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 17,
+          "frauds_reviewed_within_30": 44,
+          "fraud_value_reviewed_within_30": 7756.759999999999,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 45,
+          "fraud_value_reviewed_within_60": 7757.76,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 4476.42,
+          "frauds_after_first_review": 29
+        },
+        {
+          "capacity_per_hour": 15,
+          "policy": "amount_first",
+          "alerts": 113,
+          "median_wait_minutes": 7.85,
+          "p95_wait_minutes": 164.9433333333333,
+          "max_wait_minutes": 320.18333333333334,
+          "max_backlog": 21,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 17,
+          "frauds_reviewed_within_30": 29,
+          "fraud_value_reviewed_within_30": 7672.02,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 37,
+          "fraud_value_reviewed_within_60": 7755.219999999999,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 2420.6200000000003,
+          "frauds_after_first_review": 27
+        },
+        {
+          "capacity_per_hour": 20,
+          "policy": "fifo",
+          "alerts": 113,
+          "median_wait_minutes": 12.45,
+          "p95_wait_minutes": 26.246666666666666,
+          "max_wait_minutes": 31.633333333333333,
+          "max_backlog": 10,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 3,
+          "frauds_reviewed_within_30": 44,
+          "fraud_value_reviewed_within_30": 7395.209999999999,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 45,
+          "fraud_value_reviewed_within_60": 7757.76,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 2706.6800000000003,
+          "frauds_after_first_review": 28
+        },
+        {
+          "capacity_per_hour": 20,
+          "policy": "score_first",
+          "alerts": 113,
+          "median_wait_minutes": 5.233333333333333,
+          "p95_wait_minutes": 43.68666666666664,
+          "max_wait_minutes": 110.78333333333333,
+          "max_backlog": 10,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 3,
+          "frauds_reviewed_within_30": 45,
+          "fraud_value_reviewed_within_30": 7757.76,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 45,
+          "fraud_value_reviewed_within_60": 7757.76,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 5136.599999999999,
+          "frauds_after_first_review": 34
+        },
+        {
+          "capacity_per_hour": 20,
+          "policy": "amount_first",
+          "alerts": 113,
+          "median_wait_minutes": 5.2,
+          "p95_wait_minutes": 45.86999999999999,
+          "max_wait_minutes": 86.18333333333334,
+          "max_backlog": 10,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 3,
+          "frauds_reviewed_within_30": 40,
+          "fraud_value_reviewed_within_30": 7747.699999999999,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 43,
+          "fraud_value_reviewed_within_60": 7757.000000000001,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 4239.9,
+          "frauds_after_first_review": 32
+        },
+        {
+          "capacity_per_hour": 30,
+          "policy": "fifo",
+          "alerts": 113,
+          "median_wait_minutes": 3.216666666666667,
+          "p95_wait_minutes": 10.823333333333334,
+          "max_wait_minutes": 13.633333333333333,
+          "max_backlog": 6,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 45,
+          "fraud_value_reviewed_within_30": 7757.76,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 45,
+          "fraud_value_reviewed_within_60": 7757.76,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 5141.09,
+          "frauds_after_first_review": 36
+        },
+        {
+          "capacity_per_hour": 30,
+          "policy": "score_first",
+          "alerts": 113,
+          "median_wait_minutes": 2.7333333333333334,
+          "p95_wait_minutes": 9.673333333333332,
+          "max_wait_minutes": 37.75,
+          "max_backlog": 6,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 45,
+          "fraud_value_reviewed_within_30": 7757.76,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 45,
+          "fraud_value_reviewed_within_60": 7757.76,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 5141.09,
+          "frauds_after_first_review": 36
+        },
+        {
+          "capacity_per_hour": 30,
+          "policy": "amount_first",
+          "alerts": 113,
+          "median_wait_minutes": 2.7333333333333334,
+          "p95_wait_minutes": 11.403333333333329,
+          "max_wait_minutes": 24.383333333333333,
+          "max_backlog": 6,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 45,
+          "fraud_value_reviewed_within_30": 7757.76,
+          "bursts_reviewed_within_30": 11,
+          "frauds_reviewed_within_60": 45,
+          "fraud_value_reviewed_within_60": 7757.76,
+          "bursts_reviewed_within_60": 11,
+          "fraud_value_after_first_review": 4965.1900000000005,
+          "frauds_after_first_review": 35
+        }
+      ],
+      "test": [
+        {
+          "capacity_per_hour": 10,
+          "policy": "fifo",
+          "alerts": 108,
+          "median_wait_minutes": 428.05833333333334,
+          "p95_wait_minutes": 483.8258333333333,
+          "max_wait_minutes": 489.46666666666664,
+          "max_backlog": 81,
+          "carried_over_backlog": 44,
+          "not_reviewed_by_end_of_data": 76,
+          "frauds_reviewed_within_30": 0,
+          "fraud_value_reviewed_within_30": 0.0,
+          "bursts_reviewed_within_30": 0,
+          "frauds_reviewed_within_60": 0,
+          "fraud_value_reviewed_within_60": 0.0,
+          "bursts_reviewed_within_60": 0,
+          "fraud_value_after_first_review": 0.0,
+          "frauds_after_first_review": 0
+        },
+        {
+          "capacity_per_hour": 10,
+          "policy": "score_first",
+          "alerts": 108,
+          "median_wait_minutes": 50.08333333333333,
+          "p95_wait_minutes": 644.7608333333333,
+          "max_wait_minutes": 862.2333333333333,
+          "max_backlog": 81,
+          "carried_over_backlog": 44,
+          "not_reviewed_by_end_of_data": 37,
+          "frauds_reviewed_within_30": 41,
+          "fraud_value_reviewed_within_30": 4631.01,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 48,
+          "fraud_value_reviewed_within_60": 4767.860000000001,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 1080.0300000000002,
+          "frauds_after_first_review": 30
+        },
+        {
+          "capacity_per_hour": 10,
+          "policy": "amount_first",
+          "alerts": 108,
+          "median_wait_minutes": 39.04166666666667,
+          "p95_wait_minutes": 758.7474999999998,
+          "max_wait_minutes": 844.0833333333334,
+          "max_backlog": 81,
+          "carried_over_backlog": 44,
+          "not_reviewed_by_end_of_data": 45,
+          "frauds_reviewed_within_30": 24,
+          "fraud_value_reviewed_within_30": 5278.8099999999995,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 28,
+          "fraud_value_reviewed_within_60": 5304.43,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 790.77,
+          "frauds_after_first_review": 26
+        },
+        {
+          "capacity_per_hour": 15,
+          "policy": "fifo",
+          "alerts": 108,
+          "median_wait_minutes": 101.24166666666667,
+          "p95_wait_minutes": 127.71416666666666,
+          "max_wait_minutes": 139.28333333333333,
+          "max_backlog": 34,
+          "carried_over_backlog": 17,
+          "not_reviewed_by_end_of_data": 11,
+          "frauds_reviewed_within_30": 0,
+          "fraud_value_reviewed_within_30": 0.0,
+          "bursts_reviewed_within_30": 0,
+          "frauds_reviewed_within_60": 0,
+          "fraud_value_reviewed_within_60": 0.0,
+          "bursts_reviewed_within_60": 0,
+          "fraud_value_after_first_review": 0.0,
+          "frauds_after_first_review": 0
+        },
+        {
+          "capacity_per_hour": 15,
+          "policy": "score_first",
+          "alerts": 108,
+          "median_wait_minutes": 9.558333333333334,
+          "p95_wait_minutes": 269.63583333333327,
+          "max_wait_minutes": 456.6166666666667,
+          "max_backlog": 34,
+          "carried_over_backlog": 17,
+          "not_reviewed_by_end_of_data": 7,
+          "frauds_reviewed_within_30": 54,
+          "fraud_value_reviewed_within_30": 4843.000000000001,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 57,
+          "fraud_value_reviewed_within_60": 5091.620000000001,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 3863.8900000000003,
+          "frauds_after_first_review": 38
+        },
+        {
+          "capacity_per_hour": 15,
+          "policy": "amount_first",
+          "alerts": 108,
+          "median_wait_minutes": 10.683333333333334,
+          "p95_wait_minutes": 357.67249999999996,
+          "max_wait_minutes": 440.46666666666664,
+          "max_backlog": 34,
+          "carried_over_backlog": 17,
+          "not_reviewed_by_end_of_data": 6,
+          "frauds_reviewed_within_30": 39,
+          "fraud_value_reviewed_within_30": 5318.28,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 42,
+          "fraud_value_reviewed_within_60": 5320.820000000001,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 3842.4,
+          "frauds_after_first_review": 34
+        },
+        {
+          "capacity_per_hour": 20,
+          "policy": "fifo",
+          "alerts": 108,
+          "median_wait_minutes": 8.016666666666666,
+          "p95_wait_minutes": 17.41,
+          "max_wait_minutes": 23.2,
+          "max_backlog": 7,
+          "carried_over_backlog": 3,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 58,
+          "fraud_value_reviewed_within_30": 5328.88,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 58,
+          "fraud_value_reviewed_within_60": 5328.88,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 3969.4800000000005,
+          "frauds_after_first_review": 39
+        },
+        {
+          "capacity_per_hour": 20,
+          "policy": "score_first",
+          "alerts": 108,
+          "median_wait_minutes": 5.208333333333334,
+          "p95_wait_minutes": 29.168333333333294,
+          "max_wait_minutes": 66.76666666666667,
+          "max_backlog": 7,
+          "carried_over_backlog": 3,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 58,
+          "fraud_value_reviewed_within_30": 5328.88,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 58,
+          "fraud_value_reviewed_within_60": 5328.88,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 4084.79,
+          "frauds_after_first_review": 44
+        },
+        {
+          "capacity_per_hour": 20,
+          "policy": "amount_first",
+          "alerts": 108,
+          "median_wait_minutes": 4.95,
+          "p95_wait_minutes": 27.874166666666625,
+          "max_wait_minutes": 63.61666666666667,
+          "max_backlog": 7,
+          "carried_over_backlog": 3,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 54,
+          "fraud_value_reviewed_within_30": 5328.88,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 56,
+          "fraud_value_reviewed_within_60": 5328.879999999999,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 4084.79,
+          "frauds_after_first_review": 44
+        },
+        {
+          "capacity_per_hour": 30,
+          "policy": "fifo",
+          "alerts": 108,
+          "median_wait_minutes": 2.4,
+          "p95_wait_minutes": 7.448333333333332,
+          "max_wait_minutes": 10.483333333333333,
+          "max_backlog": 5,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 58,
+          "fraud_value_reviewed_within_30": 5328.88,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 58,
+          "fraud_value_reviewed_within_60": 5328.88,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 4089.56,
+          "frauds_after_first_review": 49
+        },
+        {
+          "capacity_per_hour": 30,
+          "policy": "score_first",
+          "alerts": 108,
+          "median_wait_minutes": 2.3583333333333334,
+          "p95_wait_minutes": 7.4583333333333295,
+          "max_wait_minutes": 17.383333333333333,
+          "max_backlog": 5,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 58,
+          "fraud_value_reviewed_within_30": 5328.88,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 58,
+          "fraud_value_reviewed_within_60": 5328.88,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 4089.56,
+          "frauds_after_first_review": 49
+        },
+        {
+          "capacity_per_hour": 30,
+          "policy": "amount_first",
+          "alerts": 108,
+          "median_wait_minutes": 2.3916666666666666,
+          "p95_wait_minutes": 7.678333333333331,
+          "max_wait_minutes": 17.233333333333334,
+          "max_backlog": 5,
+          "carried_over_backlog": 0,
+          "not_reviewed_by_end_of_data": 0,
+          "frauds_reviewed_within_30": 58,
+          "fraud_value_reviewed_within_30": 5328.88,
+          "bursts_reviewed_within_30": 13,
+          "frauds_reviewed_within_60": 58,
+          "fraud_value_reviewed_within_60": 5328.88,
+          "bursts_reviewed_within_60": 13,
+          "fraud_value_after_first_review": 4089.56,
+          "frauds_after_first_review": 49
+        }
+      ]
+    },
+    "chosen_policy": "score_first",
+    "reason": "'highest risk score first' finished 31 more fraud reviews within 30 minutes than 'first come, first served' on validation at 15 reviews per hour, reaching no fewer bursts",
+    "primary_capacity": 15,
+    "capacity_needed_validation": 30,
+    "capacity_needed_validation_by_policy": {
+      "fifo": 20,
+      "score_first": 30,
+      "amount_first": 30
+    },
+    "test_replay": "continuous after validation (alerts still waiting at the start of the test window carry over)",
+    "policy_names": {
+      "fifo": "first come, first served",
+      "score_first": "highest risk score first",
+      "amount_first": "largest amount first"
+    }
+  },
+  "explanations": {
+    "reference_margin": -12.117483590324163,
+    "reference_score": 5.463127918099797e-06,
+    "median_validation_score": 4.62769412479247e-06,
+    "mean_validation_score": 0.0010937740655705395,
+    "block": [
+      "V14",
+      "V10",
+      "V12",
+      "V4",
+      "V17",
+      "V11",
+      "V16",
+      "V3"
+    ],
+    "max_additivity_error": 3.552713678800501e-15,
+    "max_margin_error_vs_model": 0.00043934167990933304,
+    "max_score_error_vs_stored": 3.787691727763498e-07,
+    "global_all_validation": [
+      {
+        "feature": "V4",
+        "mean_abs_contribution": 1.1964064982829428
+      },
+      {
+        "feature": "V14",
+        "mean_abs_contribution": 0.9818051392237173
+      },
+      {
+        "feature": "V1",
+        "mean_abs_contribution": 0.8033787599958409
+      },
+      {
+        "feature": "V12",
+        "mean_abs_contribution": 0.7932508099371031
+      },
+      {
+        "feature": "V8",
+        "mean_abs_contribution": 0.7285695121118514
+      },
+      {
+        "feature": "V11",
+        "mean_abs_contribution": 0.7003487297108035
+      },
+      {
+        "feature": "V18",
+        "mean_abs_contribution": 0.312726603025689
+      },
+      {
+        "feature": "V28",
+        "mean_abs_contribution": 0.31267696934344
+      },
+      {
+        "feature": "V10",
+        "mean_abs_contribution": 0.3095949107837617
+      },
+      {
+        "feature": "V3",
+        "mean_abs_contribution": 0.30956693938171653
+      }
+    ],
+    "global_validation_alerts": [
+      {
+        "feature": "V14",
+        "mean_abs_contribution": 4.1412239122960015
+      },
+      {
+        "feature": "V4",
+        "mean_abs_contribution": 2.9335590856335974
+      },
+      {
+        "feature": "V12",
+        "mean_abs_contribution": 1.6540111429890227
+      },
+      {
+        "feature": "V10",
+        "mean_abs_contribution": 1.286733013501841
+      },
+      {
+        "feature": "V11",
+        "mean_abs_contribution": 1.0117429085751293
+      },
+      {
+        "feature": "V1",
+        "mean_abs_contribution": 0.8910956145956783
+      },
+      {
+        "feature": "V3",
+        "mean_abs_contribution": 0.6308676291271962
+      },
+      {
+        "feature": "V17",
+        "mean_abs_contribution": 0.6095304209462666
+      },
+      {
+        "feature": "V8",
+        "mean_abs_contribution": 0.5922714924052261
+      },
+      {
+        "feature": "V16",
+        "mean_abs_contribution": 0.5900847583431976
+      }
+    ],
+    "units": "points on the model's internal scale (margin = log-odds of the raw model output; no calibration was applied) - not probability"
+  },
+  "monitoring": {
+    "score": {
+      "edges": [
+        0.0,
+        4.4505407004180597e-07,
+        9.374941214446153e-07,
+        1.6893044403332178e-06,
+        2.781772536764038e-06,
+        4.423376594786532e-06,
+        7.093949079717277e-06,
+        1.1971192179771608e-05,
+        2.2856205760035664e-05,
+        6.118293822510168e-05,
+        0.0006899425352457911,
+        0.0015945631894282997,
+        0.004763254430145025,
+        0.02737522218376398,
+        0.4064452052116394,
+        1.000000000001
+      ],
+      "validation_to_test": 0.011885628003500752,
+      "null_95th_percentile": 0.0008987313474318269,
+      "within_daytime_reference": 0.0033963677069750024,
+      "alert_region_share": 0.09372850879142795,
+      "lowest_bin_share": 0.5311188748990439,
+      "convention": "0.1 / 0.25 are an industry rule of thumb (credit scoring), not validated on this data"
+    },
+    "features": {
+      "Amount": {
+        "day1_same_clock_vs_validation": 0.0032132906305628777,
+        "day1_same_clock_vs_test": 0.0038241578412521737,
+        "validation_vs_test": 0.04099393748857826
+      },
+      "V14": {
+        "day1_same_clock_vs_validation": 0.09600976585752881,
+        "day1_same_clock_vs_test": 0.10585339530344025,
+        "validation_vs_test": 0.004248246879695156
+      },
+      "V4": {
+        "day1_same_clock_vs_validation": 0.18940040180409318,
+        "day1_same_clock_vs_test": 0.24943688499184324,
+        "validation_vs_test": 0.014361879699257327
+      },
+      "V12": {
+        "day1_same_clock_vs_validation": 0.01563983865613549,
+        "day1_same_clock_vs_test": 0.010969569129279414,
+        "validation_vs_test": 0.01182708815467841
+      }
+    }
+  },
+  "false_positives_validation": {
+    "validation_is_in_sample_for_max_f1": true,
+    "high_band": {
+      "cut_off": 0.02737522218376398,
+      "alerts": 113,
+      "false_alarms": 68,
+      "frauds": 45,
+      "fraud_value": 7757.76,
+      "recall_swing_frauds": 1
+    },
+    "max_f1": {
+      "cut_off": 0.8998651206493378,
+      "alerts": 46,
+      "false_alarms": 3,
+      "frauds": 43,
+      "fraud_value": 7756.2300000000005,
+      "recall_swing_frauds": 6
+    },
+    "difference": {
+      "false_alarms_removed": 65,
+      "frauds_lost": 2,
+      "fraud_value_lost": 1.5299999999997453
+    },
+    "test_after_the_choice": {
+      "false_alarms_removed": 43,
+      "frauds_lost": 3,
+      "fraud_value_lost": 1235.75,
+      "fraud_value": 7727.67
+    }
+  },
+  "model_results_refs": {
+    "break_even_validation": [
+      {
+        "alerts_per_1000_budget": 1,
+        "alerts": 56,
+        "frauds_caught": 43,
+        "fraud_value_caught": 7756.2300000000005,
+        "value_per_alert": 138.50410714285715,
+        "extra_frauds": null,
+        "largest_extra_fraud": null
+      },
+      {
+        "alerts_per_1000_budget": 2,
+        "alerts": 113,
+        "frauds_caught": 45,
+        "fraud_value_caught": 7757.76,
+        "value_per_alert": 68.65274336283186,
+        "extra_frauds": 2,
+        "largest_extra_fraud": 0.77,
+        "extra_value_per_extra_alert": 0.026842105263153428
+      },
+      {
+        "alerts_per_1000_budget": 5,
+        "alerts": 283,
+        "frauds_caught": 48,
+        "fraud_value_caught": 8506.66,
+        "value_per_alert": 30.05886925795053,
+        "extra_frauds": 3,
+        "largest_extra_fraud": 723.21,
+        "extra_value_per_extra_alert": 4.405294117647057
+      },
+      {
+        "alerts_per_1000_budget": 10,
+        "alerts": 567,
+        "frauds_caught": 49,
+        "fraud_value_caught": 8987.380000000001,
+        "value_per_alert": 15.850758377425047,
+        "extra_frauds": 1,
+        "largest_extra_fraud": 480.72,
+        "extra_value_per_extra_alert": 1.6926760563380323
+      },
+      {
+        "alerts_per_1000_budget": 20,
+        "alerts": 1134,
+        "frauds_caught": 50,
+        "fraud_value_caught": 9708.18,
+        "value_per_alert": 8.56100529100529,
+        "extra_frauds": 1,
+        "largest_extra_fraud": 720.8,
+        "extra_value_per_extra_alert": 1.2712522045855366
+      }
+    ],
+    "threshold_stability": {
+      "budget_2": {
+        "threshold_p05": 0.019477464817464353,
+        "threshold_p95": 0.04604324325919151,
+        "validation_alerts_per_1000_at_p05": 2.414309630804476,
+        "validation_alerts_per_1000_at_p95": 1.5860428231562251,
+        "validation_recall_at_p05": 0.8070175438596491,
+        "validation_recall_at_p95": 0.7894736842105263
+      },
+      "budget_5": {
+        "threshold_p05": 0.003919344628229737,
+        "threshold_p95": 0.005803992971777916,
+        "validation_alerts_per_1000_at_p05": 5.568772579081857,
+        "validation_alerts_per_1000_at_p95": 4.423297206802362,
+        "validation_recall_at_p05": 0.8421052631578947,
+        "validation_recall_at_p95": 0.8245614035087719
+      },
+      "budget_10": {
+        "threshold_p05": 0.0014927166048437357,
+        "threshold_p95": 0.0017915901262313123,
+        "validation_alerts_per_1000_at_p05": 10.732223103357123,
+        "validation_alerts_per_1000_at_p95": 9.269539166446384,
+        "validation_recall_at_p05": 0.8596491228070176,
+        "validation_recall_at_p95": 0.8596491228070176
+      },
+      "max_f1": {
+        "threshold_p05": 0.8998651206493378,
+        "threshold_p95": 0.9971038401126862,
+        "validation_alerts_per_1000_at_p05": 0.8106441096131818,
+        "validation_alerts_per_1000_at_p95": 0.6520398272975593,
+        "validation_recall_at_p05": 0.7543859649122807,
+        "validation_recall_at_p95": 0.6491228070175439
+      }
+    },
+    "always_legitimate_accuracy_test": 0.9986959203454049,
+    "test_primary": {
+      "tp": 58,
+      "fp": 50,
+      "fn": 16,
+      "alerts": 108,
+      "recall": 0.7837837837837838,
+      "precision": 0.5370370370370371
+    }
+  },
+  "runtime_seconds": 29.60288840002613
+}
