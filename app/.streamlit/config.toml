@@ -1,0 +1,6 @@
+# Streamlit settings for the web app. This file sits next to app/streamlit_app.py, so it applies from any folder.
+[server]
+address = "localhost"      # only this computer can open the app (not other devices on the network)
+
+[browser]
+gatherUsageStats = false   # do not send usage statistics to Streamlit

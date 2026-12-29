@@ -1,4 +1,4 @@
-# Optional extras - install only if you want these features:
+# Optional extras - not needed to run the analysis or the Power BI dashboard:
 #   python -m pip install -r requirements-optional.txt
-streamlit>=1.40     # supplementary web demo (Power BI stays the primary dashboard)
-shap>=0.46          # per-transaction explanations of model predictions
+streamlit>=1.69     # the web app: streamlit run app/streamlit_app.py (tested with streamlit 1.69.0)
+shap>=0.46          # NOT used: the project's explanations use XGBoost's built-in TreeSHAP; kept for the shap plots

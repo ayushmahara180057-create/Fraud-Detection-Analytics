@@ -809,7 +809,7 @@ def test_guide_is_honest_and_complete():
     guide = dd.GUIDE_PATH.read_text(encoding="utf-8")
     assert "built by hand in Power BI Desktop" in guide and "not Power BI screenshots" in guide
     readme = (config.PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
-    phase7 = readme.split("### Power BI dashboard (Phase 7)", 1)[1].split("\n### ", 1)[0]
+    phase7 = readme.split("\n## Power BI dashboard\n", 1)[1].split("\n## ", 1)[0]
     row7 = next(line for line in readme.splitlines() if line.startswith("| 7 |"))
     stale = ("never run", "not installed", "was not available", "no DAX has been executed", "no `.pbix`", "had no Power BI",
              "Not executed here", "no DAX can be executed")

@@ -46,10 +46,10 @@ REQUIRED_PACKAGES = [
     ("pytest", "unit tests"),
 ]
 OPTIONAL_PACKAGES = [
-    ("streamlit", "supplementary web demo"),
-    ("shap", "per-prediction explanations"),
+    ("streamlit", "web app (streamlit run app/streamlit_app.py)"),
+    ("shap", "not used (explanations use XGBoost's built-in TreeSHAP)"),
 ]
-MIN_PYTHON = (3, 11)
+MIN_PYTHON = (3, 12)          # the locked numpy/scipy/scikit-learn/xgboost and src/risk_report.py need 3.12
 
 
 def package_version(dist_name: str) -> str | None:
@@ -88,9 +88,9 @@ def main() -> int:
 
     py_ok = sys.version_info >= MIN_PYTHON
     print(f"Python      : {platform.python_version()} ({sys.executable})")
-    print(f"              {'[OK]' if py_ok else '[FAIL] need >= 3.11'}")
+    print(f"              {'[OK]' if py_ok else '[FAIL] need >= 3.12'}")
     if not py_ok:
-        missing_required.append("Python >= 3.11")
+        missing_required.append("Python >= 3.12")
     in_venv = sys.prefix != sys.base_prefix
     print(f"Virtual env : {'active' if in_venv else 'NOT active (recommended: activate .venv first)'}")
 
